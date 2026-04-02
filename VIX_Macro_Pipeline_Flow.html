@@ -1,0 +1,85 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VIX Macro Pipeline Flow</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" rel="stylesheet">
+    <style>
+        body { background-color: #0b0e14; color: #e0e6ed; font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif; }
+        .flow-step { background: #1a1f29; border: 2px solid #2d333b; transition: all 0.4s ease; cursor: pointer; position: relative; }
+        .flow-step:hover { border-color: #3b82f6; transform: scale(1.02); box-shadow: 0 0 20px rgba(59, 130, 246, 0.2); }
+        .connector { width: 4px; height: 30px; background: #2d333b; margin: 0 auto; }
+        .active-glow { border-color: #f59e0b !important; box-shadow: 0 0 15px rgba(245, 158, 11, 0.3); }
+        .badge-driver { background: #ef4444; color: white; padding: 2px 8px; rounded: 4px; font-size: 0.7rem; }
+        .badge-bus { background: #3b82f6; color: white; padding: 2px 8px; rounded: 4px; font-size: 0.7rem; }
+        .badge-vix { background: #10b981; color: white; padding: 2px 8px; rounded: 4px; font-size: 0.7rem; }
+    </style>
+</head>
+<body class="p-6">
+
+    <div class="max-w-3xl mx-auto">
+        <div class="text-center mb-10">
+            <h1 class="text-3xl font-bold text-white mb-2 underline decoration-blue-500">VIX Macro Pipeline Flow</h1>
+            <p class="text-gray-400">การวิเคราะห์ความสัมพันธ์ "Bond-Equity-Volatility" แบบเป็นลำดับขั้น</p>
+        </div>
+
+        <div class="flow-step p-6 rounded-2xl mb-2" onclick="this.classList.toggle('active-glow')">
+            <div class="flex justify-between items-center mb-3">
+                <span class="badge-driver font-bold uppercase tracking-widest">Step 1: The Driver (คนขับ)</span>
+                <i class="fa-solid fa-bolt text-red-500"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">Bond Market (Yields) พุ่ง</h2>
+            <p class="text-sm text-gray-400">เมื่ออัตราผลตอบแทนพันธบัตรขยับแรง คือจุดเริ่มต้นของ "แรงเหวี่ยง" ทั้งระบบ</p>
+        </div>
+
+        <div class="connector"></div>
+
+        <div class="flow-step p-6 rounded-2xl mb-2" onclick="this.classList.toggle('active-glow')">
+            <div class="flex justify-between items-center mb-3">
+                <span class="badge-bus font-bold uppercase tracking-widest">Step 2: The Bus (รถบัส)</span>
+                <i class="fa-solid fa-bus text-blue-500"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">Equities (หุ้น) ลงแรง</h2>
+            <p class="text-sm text-gray-400">รถบัสเสียหลักตามแรงหักศอกของ Yield คนเริ่มเทขายสินทรัพย์เสี่ยง (De-risking)</p>
+        </div>
+
+        <div class="connector"></div>
+
+        <div class="flow-step p-6 rounded-2xl mb-2" onclick="this.classList.toggle('active-glow')">
+            <div class="flex justify-between items-center mb-3">
+                <span class="font-bold text-yellow-500 text-xs tracking-widest uppercase">Step 3: Protective Action</span>
+                <i class="fa-solid fa-shield-halved text-yellow-500"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">Put Option Demand พุ่ง</h2>
+            <p class="text-sm text-gray-400">สถาบันแห่ซื้อ "ประกัน" เพื่อป้องกันความเสี่ยง (Hedging) ทำให้ราคา Options แพงขึ้น</p>
+        </div>
+
+        <div class="connector"></div>
+
+        <div class="flow-step p-6 rounded-2xl" onclick="this.classList.toggle('active-glow')">
+            <div class="flex justify-between items-center mb-3">
+                <span class="badge-vix font-bold uppercase tracking-widest">Step 4: The Passenger (ผู้โดยสาร)</span>
+                <i class="fa-solid fa-face-grimace text-emerald-500"></i>
+            </div>
+            <h2 class="text-xl font-bold text-white mb-2">VIX Index พุ่ง (Spike)</h2>
+            <p class="text-sm text-gray-400">ผู้โดยสารกระเด็นหลุดจากเบาะ คือจังหวะ Fear Peak ที่มักนำไปสู่จุดกลับตัว</p>
+        </div>
+
+        <div class="mt-10 p-6 bg-blue-900/20 border border-blue-500/30 rounded-2xl">
+            <h3 class="text-blue-400 font-bold mb-3"><i class="fa-solid fa-lightbulb mr-2"></i>MoyMod Macro Insight:</h3>
+            <ul class="text-sm space-y-3 text-gray-300">
+                <li><span class="text-blue-400 font-bold">• Watch the Driver:</span> ถ้า Bond Yield ไม่นิ่ง รถบัสจะไม่มีวันทรงตัวได้</li>
+                <li><span class="text-blue-400 font-bold">• VIX Reality Check:</span> ระวัง 0DTE Options ที่ทำให้ผู้โดยสารกระเด็น แต่ VIX (Sensor) ตรวจจับไม่เจอ!</li>
+                <li><span class="text-blue-400 font-bold">• Alpha Move:</span> จังหวะ VIX พุ่งแตะ 30+ คือช่วง "รัดเข็มขัด" เตรียมช้อน BTC/ETH</li>
+            </ul>
+        </div>
+
+        <footer class="text-center mt-10 text-gray-600 text-xs">
+            © 2026 MoyMod Macro Sniper | No Waste, Just Wisdom.
+        </footer>
+    </div>
+
+</body>
+</html>
