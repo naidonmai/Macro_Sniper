@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>AI Trend Guide — Smart Money Edition</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Noto+Sans+Thai:wght@300;400;500;600;700&family=Space+Mono:wght@400;700&display=swap');
+
+:root {
+  --bg: #0A0A0F;
+  --surface: #111118;
+  --surface2: #1A1A24;
+  --border: rgba(255,255,255,0.07);
+  --border-hover: rgba(255,255,255,0.15);
+  --coral: #FF6B47;
+  --coral-dim: rgba(255,107,71,0.12);
+  --teal: #2DDCAA;
+  --teal-dim: rgba(45,220,170,0.10);
+  --amber: #F5A623;
+  --amber-dim: rgba(245,166,35,0.10);
+  --purple: #9B7FFF;
+  --purple-dim: rgba(155,127,255,0.10);
+  --text: #F0EEE8;
+  --text-muted: #7A7A8C;
+  --text-dim: #4A4A5A;
+}
+
+* { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: 'Noto Sans Thai', sans-serif;
+  font-size: 15px;
+  line-height: 1.65;
+  min-height: 100vh;
+}
+
+/* NAV */
+nav {
+  position: sticky; top: 0; z-index: 100;
+  background: rgba(10,10,15,0.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 0.5px solid var(--border);
+  padding: 0 24px;
+  display: flex; align-items: center; gap: 0;
+  overflow-x: auto;
+}
+.nav-tab {
+  padding: 14px 18px;
+  font-size: 12px; font-weight: 500;
+  color: var(--text-muted);
+  cursor: pointer;
+  border-bottom: 2px solid transparent;
+  white-space: nowrap;
+  transition: all .2s;
+  letter-spacing: .03em;
+}
+.nav-tab:hover { color: var(--text); }
+.nav-tab.active { color: var(--coral); border-bottom-color: var(--coral); }
+.nav-brand {
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; color: var(--text-dim);
+  margin-right: 24px; padding: 14px 0;
+  white-space: nowrap;
+}
+
+/* SECTIONS */
+.section { display: none; padding: 32px 24px 48px; max-width: 820px; margin: 0 auto; }
+.section.active { display: block; animation: fadeIn .25s ease; }
+@keyframes fadeIn { from { opacity: 0; transform: translateY(6px); } to { opacity: 1; transform: none; } }
+
+/* HERO */
+.hero-tag {
+  display: inline-block;
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; letter-spacing: .1em;
+  color: var(--coral); border: 0.5px solid var(--coral);
+  padding: 3px 10px; border-radius: 2px;
+  margin-bottom: 16px;
+}
+.hero-title {
+  font-size: clamp(26px, 5vw, 40px);
+  font-weight: 700; line-height: 1.2;
+  margin-bottom: 12px;
+}
+.hero-sub {
+  font-size: 15px; color: var(--text-muted);
+  max-width: 560px; margin-bottom: 28px;
+}
+.stat-row {
+  display: flex; gap: 10px; flex-wrap: wrap;
+  margin-bottom: 32px;
+}
+.stat-pill {
+  background: var(--surface2);
+  border: 0.5px solid var(--border);
+  border-radius: 4px;
+  padding: 8px 14px;
+  font-family: 'Space Mono', monospace;
+  font-size: 12px;
+}
+.stat-pill span { color: var(--coral); font-weight: 700; }
+
+/* SECTION HEADERS */
+.sec-label {
+  font-family: 'Space Mono', monospace;
+  font-size: 10px; letter-spacing: .12em;
+  color: var(--text-dim); text-transform: uppercase;
+  margin-bottom: 16px;
+  display: flex; align-items: center; gap: 8px;
+}
+.sec-label::after {
+  content: ''; flex: 1; height: 0.5px;
+  background: var(--border);
+}
+.sec-title {
+  font-size: 20px; font-weight: 600;
+  margin-bottom: 8px; line-height: 1.3;
+}
+.sec-body {
+  font-size: 14px; color: var(--text-muted);
+  margin-bottom: 20px; line-height: 1.7;
+}
+
+/* CARDS */
+.card-grid { display: grid; gap: 10px; }
+.card-grid.cols2 { grid-template-columns: 1fr 1fr; }
+.card-grid.cols3 { grid-template-columns: repeat(3, 1fr); }
+@media (max-width: 600px) {
+  .card-grid.cols2, .card-grid.cols3 { grid-template-columns: 1fr; }
+}
+
+.card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 8px;
+  padding: 16px 18px 14px;
+  cursor: pointer;
+  transition: border-color .2s, background .2s;
+  position: relative; overflow: hidden;
+}
+.card::before {
+  content: ''; position: absolute;
+  top: 0; left: 0; right: 0; height: 2px;
+  opacity: 0; transition: opacity .2s;
+}
+.card:hover { border-color: var(--border-hover); background: var(--surface2); }
+.card:hover::before { opacity: 1; }
+.card.accent-coral::before { background: var(--coral); }
+.card.accent-teal::before { background: var(--teal); }
+.card.accent-amber::before { background: var(--amber); }
+.card.accent-purple::before { background: var(--purple); }
+
+.card-tag {
+  display: inline-block; font-size: 10px; font-weight: 600;
+  letter-spacing: .06em; text-transform: uppercase;
+  padding: 2px 8px; border-radius: 3px;
+  margin-bottom: 10px;
+}
+.tag-coral { background: var(--coral-dim); color: var(--coral); }
+.tag-teal { background: var(--teal-dim); color: var(--teal); }
+.tag-amber { background: var(--amber-dim); color: var(--amber); }
+.tag-purple { background: var(--purple-dim); color: var(--purple); }
+
+.card-title {
+  font-size: 14px; font-weight: 600;
+  margin-bottom: 6px; line-height: 1.3;
+}
+.card-body { font-size: 13px; color: var(--text-muted); line-height: 1.6; }
+
+.card-num {
+  font-family: 'Space Mono', monospace;
+  font-size: 22px; font-weight: 700;
+  line-height: 1; margin-bottom: 4px;
+}
+.card-sublabel { font-size: 11px; color: var(--text-dim); margin-top: 3px; }
+
+/* BIG CARD */
+.big-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 10px;
+  padding: 20px 22px 18px;
+  margin-bottom: 10px;
+}
+.big-card-header {
+  display: flex; justify-content: space-between;
+  align-items: flex-start; margin-bottom: 14px;
+  flex-wrap: wrap; gap: 8px;
+}
+
+/* SCORES */
+.score-bar-wrap {
+  display: flex; flex-direction: column; gap: 10px;
+  margin: 14px 0;
+}
+.score-row { display: flex; align-items: center; gap: 10px; }
+.score-label { font-size: 12px; color: var(--text-muted); width: 140px; flex-shrink: 0; }
+.score-track {
+  flex: 1; height: 6px;
+  background: rgba(255,255,255,0.06);
+  border-radius: 3px; overflow: hidden;
+}
+.score-fill { height: 100%; border-radius: 3px; transition: width .8s cubic-bezier(.4,0,.2,1); }
+.score-num { font-family: 'Space Mono', monospace; font-size: 11px; color: var(--text-dim); width: 36px; text-align: right; }
+
+/* THIEL MATRIX */
+.matrix-wrap { overflow-x: auto; margin: 16px 0; }
+.matrix-table {
+  width: 100%; border-collapse: separate; border-spacing: 4px;
+  min-width: 520px;
+}
+.matrix-table th {
+  font-size: 11px; font-weight: 500; letter-spacing: .04em;
+  color: var(--text-dim); padding: 8px 10px; text-align: left;
+  text-transform: uppercase;
+}
+.matrix-table td {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  padding: 10px 12px;
+  font-size: 12px; color: var(--text-muted);
+  vertical-align: top;
+}
+.matrix-table td.row-head {
+  background: transparent; border: none;
+  font-size: 12px; font-weight: 500;
+  color: var(--text); width: 110px;
+}
+.cell-title { font-size: 12px; font-weight: 500; color: var(--text); margin-bottom: 3px; }
+.cell-body { font-size: 11px; color: var(--text-muted); }
+.dots-row { display: flex; gap: 3px; margin-top: 6px; }
+.dot { width: 8px; height: 8px; border-radius: 50%; }
+.d-on-coral { background: var(--coral); }
+.d-on-teal { background: var(--teal); }
+.d-on-amber { background: var(--amber); }
+.d-off { background: rgba(255,255,255,0.1); }
+
+/* COMPANIES LIST */
+.company-row {
+  display: flex; align-items: center; gap: 12px;
+  padding: 12px 14px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  margin-bottom: 6px;
+  cursor: pointer; transition: border-color .15s;
+}
+.company-row:hover { border-color: var(--border-hover); }
+.company-logo {
+  width: 36px; height: 36px; border-radius: 6px;
+  display: flex; align-items: center; justify-content: center;
+  font-family: 'Space Mono', monospace;
+  font-size: 11px; font-weight: 700;
+  flex-shrink: 0;
+}
+.company-name { font-size: 13px; font-weight: 500; flex: 1; }
+.company-meta { font-size: 11px; color: var(--text-muted); flex: 2; line-height: 1.4; }
+.company-val {
+  font-family: 'Space Mono', monospace;
+  font-size: 12px; font-weight: 700;
+  text-align: right; white-space: nowrap;
+}
+
+/* VERDICT CARDS */
+.verdict-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; margin: 16px 0; }
+@media (max-width: 600px) { .verdict-grid { grid-template-columns: 1fr; } }
+.verdict-card {
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 10px; padding: 18px 16px 16px;
+  position: relative; overflow: hidden;
+}
+.verdict-card.winner {
+  border-color: rgba(255,107,71,0.3);
+  background: rgba(255,107,71,0.04);
+}
+.winner-badge {
+  position: absolute; top: 0; right: 0;
+  background: var(--coral); color: #fff;
+  font-size: 9px; font-weight: 700; letter-spacing: .08em;
+  padding: 3px 8px; border-radius: 0 10px 0 6px;
+}
+.v-rank { font-size: 10px; color: var(--text-dim); margin-bottom: 6px; }
+.v-name { font-size: 18px; font-weight: 700; margin-bottom: 8px; }
+.v-score { font-family: 'Space Mono', monospace; font-size: 36px; font-weight: 700; line-height: 1; }
+.v-denom { font-size: 16px; color: var(--text-dim); }
+.v-summary { font-size: 12px; color: var(--text-muted); margin-top: 10px; line-height: 1.6; }
+
+/* ACTION BOX */
+.action-box {
+  background: var(--surface2);
+  border: 0.5px solid var(--border);
+  border-left: 3px solid;
+  border-radius: 0 6px 6px 0;
+  padding: 12px 14px;
+  margin-bottom: 8px;
+}
+.action-title { font-size: 12px; font-weight: 600; margin-bottom: 6px; }
+.action-item {
+  font-size: 12px; color: var(--text-muted);
+  padding: 2px 0; display: flex; align-items: flex-start; gap: 6px;
+}
+.action-icon { flex-shrink: 0; margin-top: 1px; }
+
+/* PILL TABS (inside section) */
+.pill-nav { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 18px; }
+.pill {
+  padding: 5px 14px; border-radius: 100px;
+  font-size: 12px; cursor: pointer;
+  border: 0.5px solid var(--border);
+  color: var(--text-muted); background: transparent;
+  transition: all .15s;
+}
+.pill:hover { border-color: var(--border-hover); color: var(--text); }
+.pill.active-coral { background: var(--coral-dim); color: var(--coral); border-color: var(--coral); }
+.pill.active-teal { background: var(--teal-dim); color: var(--teal); border-color: var(--teal); }
+.pill.active-amber { background: var(--amber-dim); color: var(--amber); border-color: var(--amber); }
+
+/* SUPPLY CHAIN VIZ */
+.chain-viz { display: flex; align-items: stretch; gap: 0; margin: 16px 0; overflow-x: auto; }
+.chain-node {
+  flex: 1; min-width: 160px;
+  background: var(--surface);
+  border: 0.5px solid var(--border);
+  border-radius: 0; padding: 14px 16px;
+  position: relative;
+}
+.chain-node:first-child { border-radius: 8px 0 0 8px; }
+.chain-node:last-child { border-radius: 0 8px 8px 0; }
+.chain-node::after {
+  content: '→';
+  position: absolute; right: -12px; top: 50%; transform: translateY(-50%);
+  color: var(--text-dim); font-size: 14px; z-index: 1;
+}
+.chain-node:last-child::after { display: none; }
+.chain-level { font-size: 10px; font-weight: 600; letter-spacing: .08em; text-transform: uppercase; margin-bottom: 6px; }
+.chain-examples { font-size: 11px; color: var(--text-muted); line-height: 1.5; }
+
+/* HF CHIPS */
+.chip-row { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+.chip {
+  padding: 4px 12px; border-radius: 100px;
+  font-size: 11px; border: 0.5px solid var(--border);
+  color: var(--text-muted); background: var(--surface);
+  cursor: pointer; transition: all .15s;
+}
+.chip:hover { border-color: var(--border-hover); color: var(--text); }
+
+/* DISCLAIMER */
+.disclaimer {
+  margin-top: 32px; padding: 12px 14px;
+  background: rgba(255,255,255,0.02);
+  border: 0.5px solid var(--border);
+  border-radius: 6px;
+  font-size: 11px; color: var(--text-dim); line-height: 1.6;
+}
+
+/* PROGRESS ANIMATED */
+@keyframes growBar { from { width: 0; } }
+
+/* DIVIDER */
+.divider { height: 0.5px; background: var(--border); margin: 24px 0; }
+</style>
+</head>
+<body>
+
+<nav>
+  <div class="nav-brand">AI × SMART MONEY</div>
+  <div class="nav-tab active" onclick="showTab('overview')">ภาพรวม</div>
+  <div class="nav-tab" onclick="showTab('trends')">3 Trend หลัก</div>
+  <div class="nav-tab" onclick="showTab('companies')">บริษัทน่าสนใจ</div>
+  <div class="nav-tab" onclick="showTab('thiel')">Thiel Test</div>
+  <div class="nav-tab" onclick="showTab('action')">วิธีเล่น</div>
+</nav>
+
+<!-- ==================== OVERVIEW ==================== -->
+<div id="tab-overview" class="section active">
+
+  <div class="hero-tag">SMART MONEY GUIDE · 2026</div>
+  <h1 class="hero-title">AI ใช้เงินที่ไหน<br>เงินใหญ่ตามไปที่นั่น</h1>
+  <p class="hero-sub">สรุปภาพทั้งหมดของอุตสาหกรรม AI ผ่านสายตา Peter Thiel และ Smart Money — ว่าใครจะ win และใครแค่ hype</p>
+
+  <div class="stat-row">
+    <div class="stat-pill">VC เข้า AI <span>$242B</span> ใน Q1 2026 เดียว</div>
+    <div class="stat-pill">CAGR รวม <span>~41%</span></div>
+    <div class="stat-pill">Enterprise adopt <span>79%</span></div>
+    <div class="stat-pill">Market 2030 <span>$600B+</span></div>
+  </div>
+
+  <div class="sec-label">สภาพตลาดตอนนี้</div>
+
+  <div class="card-grid cols3" style="margin-bottom:24px">
+    <div class="card accent-coral">
+      <div class="card-tag tag-coral">ร้อนที่สุด</div>
+      <div class="card-title">Generative AI</div>
+      <div class="card-body">สร้าง text, image, code ได้ · ทุกคนรู้จัก · แต่ moat กำลังหายเพราะทุกคนทำได้</div>
+    </div>
+    <div class="card accent-teal">
+      <div class="card-tag tag-teal">กำลัง break out</div>
+      <div class="card-title">AI Agents</div>
+      <div class="card-body">AI ที่ทำงานแทนคนได้จริงๆ แบบ end-to-end · เป็น wave ถัดไปที่ smart money กำลัง bet</div>
+    </div>
+    <div class="card accent-amber">
+      <div class="card-tag tag-amber">เงียบแต่แน่น</div>
+      <div class="card-title">Sovereign AI</div>
+      <div class="card-body">AI ของรัฐ-ของกองทัพ · demand ไม่มีทางหาย · switching cost สูงที่สุดในโลก</div>
+    </div>
+  </div>
+
+  <div class="sec-label">ห่วงโซ่อุปทาน AI — เงินไหลจากไหนไปไหน</div>
+  <div class="chain-viz">
+    <div class="chain-node">
+      <div class="chain-level" style="color:var(--coral)">ต้นน้ำ</div>
+      <div class="card-title" style="font-size:13px;margin-bottom:5px">Compute</div>
+      <div class="chain-examples">NVDA, AMD, TSMC · Chip, GPU, Power · Leverage สูงสุด</div>
+    </div>
+    <div class="chain-node">
+      <div class="chain-level" style="color:var(--amber)">กลางน้ำ</div>
+      <div class="card-title" style="font-size:13px;margin-bottom:5px">Cloud & Data</div>
+      <div class="chain-examples">AWS, Azure, GCP · CoreWeave · CapEx war ตอนนี้</div>
+    </div>
+    <div class="chain-node">
+      <div class="chain-level" style="color:var(--teal)">ปลายน้ำ</div>
+      <div class="card-title" style="font-size:13px;margin-bottom:5px">Application</div>
+      <div class="chain-examples">SaaS, Agents, Copilot · Volume สูง แต่ moat บาง</div>
+    </div>
+  </div>
+
+  <div class="sec-label">สัญญาณจาก HuggingFace (Spring 2026)</div>
+  <div class="chip-row">
+    <div class="chip">Model downloads ×2 YoY</div>
+    <div class="chip">China repos +8–9×</div>
+    <div class="chip">AI Agents papers exploding</div>
+    <div class="chip">smolagents traction</div>
+    <div class="chip">Sovereign model ทุกประเทศ</div>
+    <div class="chip">Individual creators rise</div>
+    <div class="chip">Test-time compute = next moat</div>
+  </div>
+
+  <div class="disclaimer">
+    ข้อมูลนี้เป็นการสรุป intelligence เพื่อประกอบการวิเคราะห์ ไม่ใช่คำแนะนำการลงทุน · ตัวเลขจาก Crunchbase, MarketsandMarkets, Grand View Research, Fortune Business Insights รวมถึงข้อมูลสาธารณะ · ณ เมษายน 2026
+  </div>
+</div>
+
+<!-- ==================== TRENDS ==================== -->
+<div id="tab-trends" class="section">
+
+  <div class="hero-tag">3 TRENDS</div>
+  <h1 class="hero-title" style="font-size:28px">เลือกดูที่ละ Trend</h1>
+
+  <div class="pill-nav">
+    <div class="pill active-coral" onclick="showTrend('genai',this)">Generative AI</div>
+    <div class="pill" onclick="showTrend('agents',this)">AI Agents</div>
+    <div class="pill" onclick="showTrend('sovereign',this)">Sovereign AI</div>
+  </div>
+
+  <!-- GenAI -->
+  <div id="trend-genai">
+    <div class="big-card">
+      <div class="big-card-header">
+        <div>
+          <div class="card-tag tag-coral" style="margin-bottom:6px">GENERATIVE AI · ANI TIER</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:4px">สร้างได้ทุกอย่าง<br>แต่ใครก็ทำได้</div>
+        </div>
+        <div style="text-align:right">
+          <div class="card-num" style="color:var(--coral)">$83B</div>
+          <div class="card-sublabel">market size 2026</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px">CAGR ~40%</div>
+        </div>
+      </div>
+      <div class="card-body" style="font-size:14px;margin-bottom:14px">
+        คือ AI ที่เราเห็นกันทุกวัน — ChatGPT, Claude, Gemini · สร้าง text, image, video, code ได้ · ตอนนี้เป็น category ที่ใหญ่ที่สุด แต่ปัญหาคือ <strong style="color:var(--coral)">ทุกคนทำได้</strong> ทำให้ moat กำลังหายไปเรื่อยๆ
+      </div>
+      <div class="sec-label">use case ที่กำลัง scale จริงๆ</div>
+      <div class="card-grid cols2">
+        <div class="card accent-coral">
+          <div class="card-tag tag-coral">35.7% share</div>
+          <div class="card-title">Content Creation</div>
+          <div class="card-body">Marketing, ad creative, product image — Nestlé ลด cost ไป 70%</div>
+        </div>
+        <div class="card accent-coral">
+          <div class="card-tag tag-coral">high ROI</div>
+          <div class="card-title">Code Generation</div>
+          <div class="card-body">Copilot, Cursor, Claude Code — dev เร็วขึ้น 30–50%</div>
+        </div>
+        <div class="card accent-coral">
+          <div class="card-tag tag-coral">scaling fast</div>
+          <div class="card-title">Customer Service</div>
+          <div class="card-body">Chatbot อัจฉริยะ — ลด ticket ได้ 40–60%</div>
+        </div>
+        <div class="card accent-coral">
+          <div class="card-tag tag-coral">next wave</div>
+          <div class="card-title">Video Generation</div>
+          <div class="card-body">highest CAGR segment · Sora, Runway, Luma เป็น signal</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">player หลัก — แยกตาม layer</div>
+    <div class="company-row">
+      <div class="company-logo" style="background:var(--coral-dim);color:var(--coral)">NVDA</div>
+      <div>
+        <div class="company-name">NVIDIA</div>
+        <div class="card-tag tag-coral" style="font-size:9px">Compute Infra</div>
+      </div>
+      <div class="company-meta">CUDA moat · Blackwell → Rubin H2 2026 · revenue $215.9B FY2025 +65% YoY</div>
+      <div class="company-val" style="color:var(--coral)">Public</div>
+    </div>
+    <div class="company-row">
+      <div class="company-logo" style="background:var(--coral-dim);color:var(--coral)">MSFT</div>
+      <div>
+        <div class="company-name">Microsoft</div>
+        <div class="card-tag tag-coral" style="font-size:9px">Distribution</div>
+      </div>
+      <div class="company-meta">Azure OpenAI · Copilot M365 · 80% Fortune 500 ใช้ · CapEx $140B+ FY2026</div>
+      <div class="company-val" style="color:var(--coral)">Public</div>
+    </div>
+    <div class="company-row">
+      <div class="company-logo" style="background:rgba(255,200,100,0.15);color:var(--amber)">OAI</div>
+      <div>
+        <div class="company-name">OpenAI</div>
+        <div class="card-tag tag-amber" style="font-size:9px">Foundation Model</div>
+      </div>
+      <div class="company-meta">ARR $25B+ · 900M MAU · valuation $852B · IPO target Q4 2026</div>
+      <div class="company-val" style="color:var(--amber)">Private</div>
+    </div>
+    <div class="company-row">
+      <div class="company-logo" style="background:rgba(155,127,255,0.12);color:var(--purple)">ANT</div>
+      <div>
+        <div class="company-name">Anthropic</div>
+        <div class="card-tag tag-purple" style="font-size:9px">Foundation Model</div>
+      </div>
+      <div class="company-meta">ARR $14B+ → $26B target · Claude 4 · $380B valuation · Amazon deal</div>
+      <div class="company-val" style="color:var(--purple)">Private</div>
+    </div>
+  </div>
+
+  <!-- Agents -->
+  <div id="trend-agents" style="display:none">
+    <div class="big-card">
+      <div class="big-card-header">
+        <div>
+          <div class="card-tag tag-teal" style="margin-bottom:6px">AI AGENTS · AGI PATH</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:4px">AI ที่ทำงานแทนคนได้<br>จริงๆ แบบ end-to-end</div>
+        </div>
+        <div style="text-align:right">
+          <div class="card-num" style="color:var(--teal)">$7.8B</div>
+          <div class="card-sublabel">market 2025</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px">CAGR 41% → $52B 2030</div>
+        </div>
+      </div>
+      <div class="card-body" style="font-size:14px;margin-bottom:14px">
+        ต่างจาก GenAI ตรงที่ Agent ไม่แค่ "ตอบ" — มัน<strong style="color:var(--teal)"> ทำ</strong> · จองประชุม, เขียน code ทั้ง repo, ส่ง email, process claims ได้เองอัตโนมัติ · wave นี้ยัง early กว่า GenAI มาก แต่ moat แน่นกว่ามาก
+      </div>
+      <div class="sec-label">ทำไม Vertical Agent ถึงชนะ Horizontal</div>
+      <div class="card-grid cols3">
+        <div class="card accent-teal">
+          <div class="card-tag tag-teal">Legal</div>
+          <div class="card-title">Harvey</div>
+          <div class="card-body">$11B · AmLaw 100 ส่วนใหญ่ใช้แล้ว · 400K+ queries/day</div>
+        </div>
+        <div class="card accent-teal">
+          <div class="card-tag tag-teal">Customer CX</div>
+          <div class="card-title">Sierra AI</div>
+          <div class="card-body">$10B · Bret Taylor · ARR $100M ใน 7 quarters</div>
+        </div>
+        <div class="card accent-teal">
+          <div class="card-tag tag-teal">Healthcare</div>
+          <div class="card-title">Hippocratic AI</div>
+          <div class="card-body">$3.5B · HIPAA-compliant · patient comm + chronic care</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">Code Agent — category ที่ valuation โตเร็วที่สุด</div>
+    <div class="company-row">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">CUR</div>
+      <div>
+        <div class="company-name">Cursor (Anysphere)</div>
+        <div class="card-tag tag-teal" style="font-size:9px">Code Agent</div>
+      </div>
+      <div class="company-meta">ARR $2B · valuation $50-60B · Fortune 500 60%+ ใช้ · fastest B2B $0→$2B ever</div>
+      <div class="company-val" style="color:var(--teal)">Private</div>
+    </div>
+    <div class="company-row">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">DEV</div>
+      <div>
+        <div class="company-name">Cognition AI (Devin)</div>
+        <div class="card-tag tag-teal" style="font-size:9px">Autonomous Eng</div>
+      </div>
+      <div class="company-meta">$10.2B · Peter Thiel bet · Nubank 8× efficiency · ARR $150M</div>
+      <div class="company-val" style="color:var(--teal)">Private</div>
+    </div>
+    <div class="company-row">
+      <div class="company-logo" style="background:rgba(0,180,100,0.12);color:#2DDCAA">CRM</div>
+      <div>
+        <div class="company-name">Salesforce</div>
+        <div class="card-tag tag-teal" style="font-size:9px">Enterprise Platform</div>
+      </div>
+      <div class="company-meta">Agentforce 2.0 · $500M AI fund · 150K+ enterprise customers เป็น distribution</div>
+      <div class="company-val" style="color:var(--teal)">Public</div>
+    </div>
+    <div class="company-row">
+      <div class="company-logo" style="background:rgba(0,180,100,0.12);color:#2DDCAA">NOW</div>
+      <div>
+        <div class="company-name">ServiceNow</div>
+        <div class="card-tag tag-teal" style="font-size:9px">Workflow Platform</div>
+      </div>
+      <div class="company-meta">IT/HR/Finance automation · Now Assist · deep enterprise lock-in</div>
+      <div class="company-val" style="color:var(--teal)">Public</div>
+    </div>
+  </div>
+
+  <!-- Sovereign -->
+  <div id="trend-sovereign" style="display:none">
+    <div class="big-card">
+      <div class="big-card-header">
+        <div>
+          <div class="card-tag tag-amber" style="margin-bottom:6px">SOVEREIGN AI · ASI PATH</div>
+          <div style="font-size:22px;font-weight:700;margin-bottom:4px">AI ของรัฐ · AI ของกองทัพ<br>เงียบแต่ moat แน่นที่สุด</div>
+        </div>
+        <div style="text-align:right">
+          <div class="card-num" style="color:var(--amber)">$600B</div>
+          <div class="card-sublabel">McKinsey target 2030</div>
+          <div style="font-size:11px;color:var(--text-dim);margin-top:2px">จาก $150B ปี 2025</div>
+        </div>
+      </div>
+      <div class="card-body" style="font-size:14px;margin-bottom:14px">
+        ทำไมถึงแน่น? เพราะ<strong style="color:var(--amber)">ไม่มีทางเลือก</strong> · ข้อมูลรัฐออกไปอยู่ cloud ต่างชาติไม่ได้ · เปลี่ยน vendor = เสี่ยงความมั่นคงชาติ · demand ไม่ elastic เหมือน commercial · Thiel มองว่า AI คืออาวุธยุทธศาสตร์ ไม่ใช่ software
+      </div>
+      <div class="sec-label">ประเทศที่กำลัง race</div>
+      <div class="card-grid cols2">
+        <div class="card accent-amber">
+          <div class="card-tag tag-amber">Dominant</div>
+          <div class="card-title">🇺🇸 United States</div>
+          <div class="card-body">Palantir = DoD AI OS · $10B Army deal · NATO standardizing · AIOS-RA blueprint กับ NVDA</div>
+        </div>
+        <div class="card accent-amber">
+          <div class="card-tag tag-amber">34.2% share</div>
+          <div class="card-title">🇪🇺 European Union</div>
+          <div class="card-body">EU AI Act → local stack · 60% org เพิ่มงบ · Accenture+Palantir deal</div>
+        </div>
+        <div class="card accent-amber">
+          <div class="card-tag tag-amber">Fastest CAGR</div>
+          <div class="card-title">🌍 Middle East</div>
+          <div class="card-body">Oil capital → AI capital · UAE strategy · specialized zones</div>
+        </div>
+        <div class="card accent-amber">
+          <div class="card-tag tag-amber">Infra buildout</div>
+          <div class="card-title">🇮🇳 India</div>
+          <div class="card-body">$1.25B IndiaAI Mission · NVDA+L&T gigawatt factory · Dell Blackwell Feb 2026</div>
+        </div>
+      </div>
+    </div>
+
+    <div class="sec-label" style="margin-top:20px">Palantir — proxy ที่ชัดที่สุดใน public market</div>
+    <div class="card-grid cols2" style="margin-bottom:10px">
+      <div class="card">
+        <div class="card-num" style="color:var(--amber)">$1.41B</div>
+        <div class="card-title">Q4 2025 Revenue</div>
+        <div class="card-body">+70% YoY · Rule of 40 = 127% (record) · $5B+ cash zero debt</div>
+      </div>
+      <div class="card">
+        <div class="card-num" style="color:var(--amber)">$10B</div>
+        <div class="card-title">US Army Deal</div>
+        <div class="card-body">July 2025 · NATO standardizing · irreplaceable gov trust ที่ซื้อไม่ได้</div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== COMPANIES ==================== -->
+<div id="tab-companies" class="section">
+
+  <div class="hero-tag">INVESTMENT MAP</div>
+  <h1 class="hero-title" style="font-size:28px">บริษัทไหน<br>น่าสนใจที่สุด</h1>
+  <p class="hero-sub" style="margin-bottom:20px">แยก Private (ลงทุนตรงไม่ได้ แต่ดู signal ได้) กับ Public (ลงทุนได้ตอนนี้)</p>
+
+  <div class="pill-nav">
+    <div class="pill active-coral" onclick="filterCompany('all',this)">ทั้งหมด</div>
+    <div class="pill" onclick="filterCompany('private',this)">Private (VC)</div>
+    <div class="pill" onclick="filterCompany('public',this)">Public (หุ้น)</div>
+    <div class="pill" onclick="filterCompany('code',this)">Code Agents</div>
+    <div class="pill" onclick="filterCompany('vertical',this)">Vertical Agents</div>
+    <div class="pill" onclick="filterCompany('infra',this)">Infra / Chip</div>
+  </div>
+
+  <div id="company-list">
+
+    <div class="company-row" data-cat="private code">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">CUR</div>
+      <div><div class="company-name">Cursor (Anysphere)</div><div class="card-tag tag-teal" style="font-size:9px">Code Agent</div></div>
+      <div class="company-meta">ARR $2B → $6B target · a16z, Thrive, NVDA · fastest B2B $0→$2B in history · SpaceX bid</div>
+      <div class="company-val" style="color:var(--teal)">$50–60B</div>
+    </div>
+
+    <div class="company-row" data-cat="private vertical">
+      <div class="company-logo" style="background:rgba(155,127,255,0.12);color:var(--purple)">HAR</div>
+      <div><div class="company-name">Harvey</div><div class="card-tag tag-purple" style="font-size:9px">Legal AI Agent</div></div>
+      <div class="company-meta">ARR $100M+ · AmLaw 100 majority · GIC, Sequoia, a16z · 400K queries/day</div>
+      <div class="company-val" style="color:var(--purple)">$11B</div>
+    </div>
+
+    <div class="company-row" data-cat="private vertical">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">SRA</div>
+      <div><div class="company-name">Sierra AI</div><div class="card-tag tag-teal" style="font-size:9px">CX Agent</div></div>
+      <div class="company-meta">ARR $100M · 7 quarters · Bret Taylor · outcomes-based pricing · Sequoia, ICONIQ</div>
+      <div class="company-val" style="color:var(--teal)">$10B</div>
+    </div>
+
+    <div class="company-row" data-cat="private code">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">DEV</div>
+      <div><div class="company-name">Cognition AI (Devin)</div><div class="card-tag tag-teal" style="font-size:9px">Autonomous Eng</div></div>
+      <div class="company-meta">ARR $150M · Founders Fund + Peter Thiel bet · Windsurf acquired · Goldman Sachs ใช้</div>
+      <div class="company-val" style="color:var(--teal)">$10.2B</div>
+    </div>
+
+    <div class="company-row" data-cat="public infra">
+      <div class="company-logo" style="background:var(--coral-dim);color:var(--coral)">NVDA</div>
+      <div><div class="company-name">NVIDIA</div><div class="card-tag tag-coral" style="font-size:9px">Compute Infra</div></div>
+      <div class="company-meta">CUDA moat · Blackwell → Rubin · FY2025 rev $215.9B +65% · highest leverage play</div>
+      <div class="company-val" style="color:var(--coral)">$NVDA</div>
+    </div>
+
+    <div class="company-row" data-cat="public infra">
+      <div class="company-logo" style="background:var(--coral-dim);color:var(--coral)">MSFT</div>
+      <div><div class="company-name">Microsoft</div><div class="card-tag tag-coral" style="font-size:9px">Distribution</div></div>
+      <div class="company-meta">Copilot M365 paid +160% · Azure AI Foundry · 80% Fortune 500 · CapEx $140B+</div>
+      <div class="company-val" style="color:var(--coral)">$MSFT</div>
+    </div>
+
+    <div class="company-row" data-cat="public vertical">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">CRM</div>
+      <div><div class="company-name">Salesforce</div><div class="card-tag tag-teal" style="font-size:9px">Agent Platform</div></div>
+      <div class="company-meta">Agentforce 2.0 · 150K+ enterprise customers · $500M AI fund · agent upsell ไม่ต้องหา customer ใหม่</div>
+      <div class="company-val" style="color:var(--teal)">$CRM</div>
+    </div>
+
+    <div class="company-row" data-cat="public vertical">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">NOW</div>
+      <div><div class="company-name">ServiceNow</div><div class="card-tag tag-teal" style="font-size:9px">Workflow Agent</div></div>
+      <div class="company-meta">IT/HR/Finance automation · Now Assist · deep lock-in · Federal + Enterprise</div>
+      <div class="company-val" style="color:var(--teal)">$NOW</div>
+    </div>
+
+    <div class="company-row" data-cat="public infra">
+      <div class="company-logo" style="background:var(--amber-dim);color:var(--amber)">PLTR</div>
+      <div><div class="company-name">Palantir</div><div class="card-tag tag-amber" style="font-size:9px">Sovereign AI</div></div>
+      <div class="company-meta">$10B Army deal · Rule of 40 = 127% · NATO standardizing · only pure-play sovereign AI public</div>
+      <div class="company-val" style="color:var(--amber)">$PLTR</div>
+    </div>
+
+    <div class="company-row" data-cat="public infra">
+      <div class="company-logo" style="background:var(--coral-dim);color:var(--coral)">AVGO</div>
+      <div><div class="company-name">Broadcom</div><div class="card-tag tag-coral" style="font-size:9px">Custom Silicon</div></div>
+      <div class="company-meta">Custom AI chip สำหรับ Google, Meta · hyperscaler ASIC · wide moat rating · networking dominance</div>
+      <div class="company-val" style="color:var(--coral)">$AVGO</div>
+    </div>
+
+    <div class="company-row" data-cat="private">
+      <div class="company-logo" style="background:rgba(155,127,255,0.12);color:var(--purple)">ANT</div>
+      <div><div class="company-name">Anthropic</div><div class="card-tag tag-purple" style="font-size:9px">Foundation Model</div></div>
+      <div class="company-meta">ARR $14B+ · Claude 4 · safety brand · Amazon $4B · IPO eval Oct 2026</div>
+      <div class="company-val" style="color:var(--purple)">$380B</div>
+    </div>
+
+    <div class="company-row" data-cat="private vertical">
+      <div class="company-logo" style="background:var(--teal-dim);color:var(--teal)">HIP</div>
+      <div><div class="company-name">Hippocratic AI</div><div class="card-tag tag-teal" style="font-size:9px">Healthcare Agent</div></div>
+      <div class="company-meta">HIPAA-compliant · patient comm, chronic care · General Catalyst · healthcare CAGR 36%</div>
+      <div class="company-val" style="color:var(--teal)">$3.5B</div>
+    </div>
+
+  </div>
+
+  <div style="margin-top:16px;padding:12px 14px;background:var(--surface2);border-radius:6px;border:0.5px solid var(--border);">
+    <div style="font-size:12px;font-weight:500;margin-bottom:6px;color:var(--amber)">IPO Pipeline 2026 — จุดที่ Retail เข้าได้</div>
+    <div style="display:grid;grid-template-columns:repeat(4,1fr);gap:8px;">
+      <div style="font-size:12px;text-align:center"><div style="font-weight:700;color:var(--coral)">xAI/SpaceX</div><div style="font-size:10px;color:var(--text-muted)">$1.75T · Jun 2026</div></div>
+      <div style="font-size:12px;text-align:center"><div style="font-weight:700;color:var(--amber)">OpenAI</div><div style="font-size:10px;color:var(--text-muted)">~$1T · Q4 2026</div></div>
+      <div style="font-size:12px;text-align:center"><div style="font-weight:700;color:var(--teal)">Databricks</div><div style="font-size:10px;color:var(--text-muted)">$134B · H2 2026</div></div>
+      <div style="font-size:12px;text-align:center"><div style="font-weight:700;color:var(--purple)">Anthropic</div><div style="font-size:10px;color:var(--text-muted)">$380B · TBD</div></div>
+    </div>
+  </div>
+</div>
+
+<!-- ==================== THIEL TEST ==================== -->
+<div id="tab-thiel" class="section">
+
+  <div class="hero-tag">PETER THIEL FRAMEWORK</div>
+  <h1 class="hero-title" style="font-size:28px">5 คำถาม<br>คัดกรอง Monopoly</h1>
+  <p class="hero-sub">Thiel บอกว่าบริษัทที่จะ win ในระยะยาวต้องมี moat จาก 5 แหล่ง — ลองเช็คว่า AI แต่ละ trend ผ่านไหม</p>
+
+  <div class="verdict-grid" style="margin-bottom:24px">
+    <div class="verdict-card">
+      <div class="v-rank">อันดับ 3</div>
+      <div class="v-name">Generative AI</div>
+      <div><span class="v-score" style="color:var(--amber)">13</span><span class="v-denom">/25</span></div>
+      <div class="card-tag tag-amber" style="margin-top:8px">Eroding moat</div>
+      <div class="v-summary">ร้อนที่สุด แต่ moat แย่ที่สุด เพราะทุกคนทำได้</div>
+    </div>
+    <div class="verdict-card">
+      <div class="v-rank">อันดับ 2</div>
+      <div class="v-name">AI Agents</div>
+      <div><span class="v-score" style="color:var(--teal)">18</span><span class="v-denom">/25</span></div>
+      <div class="card-tag tag-teal" style="margin-top:8px">Moat building</div>
+      <div class="v-summary">Risk/reward ดีที่สุด · workflow lock-in ชัดขึ้นทุกวัน</div>
+    </div>
+    <div class="verdict-card winner">
+      <div class="winner-badge">WINNER</div>
+      <div class="v-rank" style="color:var(--coral)">อันดับ 1</div>
+      <div class="v-name">Sovereign AI</div>
+      <div><span class="v-score" style="color:var(--coral)">24</span><span class="v-denom">/25</span></div>
+      <div class="card-tag tag-coral" style="margin-top:8px">Strongest moat</div>
+      <div class="v-summary">Demand captive · switching = เสี่ยงชาติ · trust ซื้อไม่ได้</div>
+    </div>
+  </div>
+
+  <div class="sec-label">เกณฑ์ที่ 1 — "ดีกว่า 10 เท่าไหม?"</div>
+  <div class="score-bar-wrap">
+    <div class="score-row">
+      <div class="score-label">Generative AI</div>
+      <div class="score-track"><div class="score-fill" style="width:60%;background:var(--amber)"></div></div>
+      <div class="score-num" style="color:var(--amber)">3/5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">AI Agents</div>
+      <div class="score-track"><div class="score-fill" style="width:80%;background:var(--teal)"></div></div>
+      <div class="score-num" style="color:var(--teal)">4/5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Sovereign AI</div>
+      <div class="score-track"><div class="score-fill" style="width:100%;background:var(--coral)"></div></div>
+      <div class="score-num" style="color:var(--coral)">5/5</div>
+    </div>
+  </div>
+  <div class="card-body" style="font-size:13px;margin-bottom:20px;padding:10px 0">Sovereign AI ได้ 5 เพราะไม่มีทางเลือก · Agent ได้ 4 เพราะ domain ROI ชัด · GenAI ได้ 3 เพราะ gap แคบลงทุกไตรมาส</div>
+
+  <div class="sec-label">เกณฑ์ที่ 2 — "Network Effect แข็งไหม?"</div>
+  <div class="score-bar-wrap">
+    <div class="score-row">
+      <div class="score-label">Generative AI</div>
+      <div class="score-track"><div class="score-fill" style="width:40%;background:var(--amber)"></div></div>
+      <div class="score-num" style="color:var(--amber)">2/5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">AI Agents</div>
+      <div class="score-track"><div class="score-fill" style="width:80%;background:var(--teal)"></div></div>
+      <div class="score-num" style="color:var(--teal)">4/5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Sovereign AI</div>
+      <div class="score-track"><div class="score-fill" style="width:100%;background:var(--coral)"></div></div>
+      <div class="score-num" style="color:var(--coral)">5/5</div>
+    </div>
+  </div>
+  <div class="card-body" style="font-size:13px;margin-bottom:20px;padding:10px 0">Harvey มี 25,000+ workflows · ยิ่งใช้ ยิ่งดีขึ้น · Sovereign: NATO standardize = network ทั้ง bloc · GenAI: API เปลี่ยนได้ง่าย ไม่มี stickiness</div>
+
+  <div class="sec-label">เกณฑ์ที่ 3 — "Switching Cost สูงไหม?"</div>
+  <div class="score-bar-wrap">
+    <div class="score-row">
+      <div class="score-label">Generative AI</div>
+      <div class="score-track"><div class="score-fill" style="width:40%;background:var(--amber)"></div></div>
+      <div class="score-num" style="color:var(--amber)">2/5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">AI Agents</div>
+      <div class="score-track"><div class="score-fill" style="width:80%;background:var(--teal)"></div></div>
+      <div class="score-num" style="color:var(--teal)">4/5</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label">Sovereign AI</div>
+      <div class="score-track"><div class="score-fill" style="width:100%;background:var(--coral)"></div></div>
+      <div class="score-num" style="color:var(--coral)">5/5</div>
+    </div>
+  </div>
+  <div class="card-body" style="font-size:13px;margin-bottom:20px;padding:10px 0">เปลี่ยน LLM API = 1 วัน · เปลี่ยน Agent platform = หลายเดือน + risk · เปลี่ยน Palantir = เสี่ยงความมั่นคงชาติ → ไม่เปลี่ยน</div>
+
+  <div class="sec-label">Thiel's Real Non-Consensus Bet</div>
+  <div class="big-card">
+    <div class="card-tag tag-coral">สิ่งที่ Thiel เชื่อแต่ตลาดยังไม่ price in</div>
+    <div class="card-title" style="font-size:16px;margin:8px 0">AI ที่ชนะไม่ใช่ AI ใน software — คือ AI ที่ฝังใน Physical World</div>
+    <div class="card-body">Founders Fund $6B (ปิด Mar 2026) focus ที่ defense + physical AI · Anduril (drones), Halter (livestock AI), Palantir (war room OS) · Thiel ขาย NVDA ออกหมด Q3 2025 เพราะมองว่า chip = commodity ในอนาคต · platform จะ capture value ไม่ใช่ component</div>
+  </div>
+</div>
+
+<!-- ==================== ACTION ==================== -->
+<div id="tab-action" class="section">
+
+  <div class="hero-tag">PLAYBOOK</div>
+  <h1 class="hero-title" style="font-size:28px">จะเล่นอย่างไร<br>ใน 3 Trend นี้</h1>
+  <p class="hero-sub">แยกตาม tier ว่า public หรือ private · ซื้อตรง หรือ expose ผ่านอะไร</p>
+
+  <div class="sec-label">Generative AI — เล่น distribution ไม่ใช่ model</div>
+  <div class="action-box" style="border-left-color:var(--coral)">
+    <div class="action-title" style="color:var(--coral)">ควรเล่น</div>
+    <div class="action-item"><span class="action-icon">✓</span>NVDA — CUDA moat · Blackwell → Rubin · รายได้ไม่ขึ้นกับว่า LLM ใครชนะ</div>
+    <div class="action-item"><span class="action-icon">✓</span>MSFT — distribution moat ผ่าน Azure + M365 · ถึง OpenAI แพ้ MSFT ยังได้</div>
+    <div class="action-item"><span class="action-icon">✓</span>AVGO — custom chip สำหรับ hyperscalers · Google, Meta ต้องใช้</div>
+    <div class="action-item"><span class="action-icon">✓</span>รอ IPO OpenAI / Anthropic ปลายปี 2026 — ถ้า pricing สมเหตุสมผล</div>
+  </div>
+  <div class="action-box" style="border-left-color:var(--text-dim)">
+    <div class="action-title" style="color:var(--text-muted)">ระวัง</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>Mid-tier LLM API startup — ไม่มี moat · token cost กำลัง near-zero</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>ซื้อ model layer แบบ pure-play ใน valuation 100× ARR — overpriced</div>
+  </div>
+
+  <div class="sec-label" style="margin-top:20px">AI Agents — bet vertical ที่ domain ลึก</div>
+  <div class="action-box" style="border-left-color:var(--teal)">
+    <div class="action-title" style="color:var(--teal)">ควรเล่น</div>
+    <div class="action-item"><span class="action-icon">✓</span>CRM (Salesforce) — Agentforce upsell เข้า 150K enterprise เดิม · distribution ฟรี</div>
+    <div class="action-item"><span class="action-icon">✓</span>NOW (ServiceNow) — workflow lock-in ลึก · Federal + Enterprise = double moat</div>
+    <div class="action-item"><span class="action-icon">✓</span>Harvey, Sierra, Hippocratic — ถ้าเข้า private round ได้ · vertical moat แน่นมาก</div>
+    <div class="action-item"><span class="action-icon">✓</span>จับตา Cursor IPO 2027 · ARR $2B → $6B+ trajectory ชัดมาก</div>
+  </div>
+  <div class="action-box" style="border-left-color:var(--text-dim)">
+    <div class="action-title" style="color:var(--text-muted)">ระวัง</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>Horizontal agent tool ที่ไม่มี domain focus — consolidation victim</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>Framework play เช่น LangChain — open source กด moat</div>
+  </div>
+
+  <div class="sec-label" style="margin-top:20px">Sovereign AI — PLTR คือ proxy ที่ชัดสุด</div>
+  <div class="action-box" style="border-left-color:var(--amber)">
+    <div class="action-title" style="color:var(--amber)">ควรเล่น</div>
+    <div class="action-item"><span class="action-icon">✓</span>PLTR — only pure-play public sovereign AI · Rule of 40 = 127% · $5B cash</div>
+    <div class="action-item"><span class="action-icon">✓</span>NVDA — AIOS-RA blueprint กับรัฐบาลทั่วโลก · sovereign infra layer</div>
+    <div class="action-item"><span class="action-icon">✓</span>Anduril — private · Founders Fund · defense AI drones · physical AI thesis</div>
+  </div>
+  <div class="action-box" style="border-left-color:var(--text-dim)">
+    <div class="action-title" style="color:var(--text-muted)">ระวัง</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>PLTR P/E 237× — ต้องโต perfect ทุก quarter ไม่มีที่ผิดพลาด</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>Defense budget cut — tail risk ที่เกิดน้อยแต่ impact สูง</div>
+    <div class="action-item"><span class="action-icon" style="color:var(--text-dim)">✗</span>Geopolitical blowback ใน non-US market จาก defense AI perception</div>
+  </div>
+
+  <div class="divider"></div>
+
+  <div class="sec-label">สรุป Conviction Rank ของ Smart Money</div>
+  <div class="score-bar-wrap">
+    <div class="score-row">
+      <div class="score-label" style="font-size:13px;font-weight:500;color:var(--text)">Sovereign AI</div>
+      <div class="score-track"><div class="score-fill" style="width:96%;background:var(--coral)"></div></div>
+      <div class="score-num" style="color:var(--coral);font-size:12px">แน่นสุด</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label" style="font-size:13px;font-weight:500;color:var(--text)">AI Agents</div>
+      <div class="score-track"><div class="score-fill" style="width:72%;background:var(--teal)"></div></div>
+      <div class="score-num" style="color:var(--teal);font-size:12px">building</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label" style="font-size:13px;font-weight:500;color:var(--text)">GenAI (infra)</div>
+      <div class="score-track"><div class="score-fill" style="width:68%;background:var(--amber)"></div></div>
+      <div class="score-num" style="color:var(--amber);font-size:12px">เล่นผ่าน infra</div>
+    </div>
+    <div class="score-row">
+      <div class="score-label" style="font-size:13px;font-weight:500;color:var(--text)">GenAI (model)</div>
+      <div class="score-track"><div class="score-fill" style="width:35%;background:var(--text-dim)"></div></div>
+      <div class="score-num" style="color:var(--text-dim);font-size:12px">commodity risk</div>
+    </div>
+  </div>
+
+  <div class="disclaimer">
+    ข้อมูลนี้เป็น intelligence summary ประกอบการตัดสินใจ ไม่ใช่คำแนะนำการลงทุน · ทุก investment มีความเสี่ยง โดยเฉพาะ private companies ที่ liquidity ต่ำและ valuation อาจแกว่ง · ควรทำ due diligence เองก่อนลงทุนทุกครั้ง · ข้อมูล ณ เมษายน 2026
+  </div>
+</div>
+
+<script>
+function showTab(id) {
+  document.querySelectorAll('.section').forEach(s => s.classList.remove('active'));
+  document.querySelectorAll('.nav-tab').forEach(t => t.classList.remove('active'));
+  document.getElementById('tab-' + id).classList.add('active');
+  event.target.classList.add('active');
+}
+
+function showTrend(id, el) {
+  document.querySelectorAll('[id^="trend-"]').forEach(t => t.style.display = 'none');
+  document.getElementById('trend-' + id).style.display = 'block';
+  document.querySelectorAll('.pill-nav .pill').forEach(p => {
+    p.classList.remove('active-coral','active-teal','active-amber');
+  });
+  const colorMap = { genai: 'coral', agents: 'teal', sovereign: 'amber' };
+  el.classList.add('active-' + colorMap[id]);
+}
+
+function filterCompany(cat, el) {
+  document.querySelectorAll('.pill-nav .pill').forEach(p => {
+    p.classList.remove('active-coral','active-teal','active-amber');
+  });
+  el.classList.add('active-coral');
+  document.querySelectorAll('#company-list .company-row').forEach(row => {
+    if (cat === 'all') { row.style.display = 'flex'; return; }
+    const cats = row.getAttribute('data-cat') || '';
+    row.style.display = cats.includes(cat) ? 'flex' : 'none';
+  });
+}
+</script>
+</body>
+</html>
