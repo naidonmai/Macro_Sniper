@@ -1,0 +1,940 @@
+<!DOCTYPE html>
+<html lang="th">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Fiat Hell Loop — MoyMod Mental Model</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500;600&family=IBM+Plex+Sans+Thai:wght@300;400;500;600&display=swap');
+
+:root {
+  --black: #0d0d0b;
+  --dark: #141412;
+  --panel: #1a1a17;
+  --surface: #222220;
+  --border: rgba(255,255,255,0.08);
+  --border-bright: rgba(255,255,255,0.18);
+  --text: #e8e6df;
+  --muted: #7a7870;
+  --dim: #4a4845;
+
+  /* signal colors */
+  --red:    #e05a3a;
+  --amber:  #d4971a;
+  --green:  #3db87a;
+  --blue:   #4a9de0;
+  --purple: #8b6fe8;
+  --gold:   #c8a84b;
+
+  --mono: 'IBM Plex Mono', monospace;
+  --sans: 'IBM Plex Sans Thai', system-ui, sans-serif;
+}
+
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+body {
+  font-family: var(--sans);
+  background: var(--black);
+  color: var(--text);
+  min-height: 100vh;
+  line-height: 1.6;
+  padding: 0 0 6rem;
+}
+
+/* ── HERO ── */
+.hero {
+  padding: 3rem 1.5rem 2rem;
+  max-width: 820px;
+  margin: 0 auto;
+  border-bottom: 1px solid var(--border);
+}
+.hero-eyebrow {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .18em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 1rem;
+}
+.hero-title {
+  font-size: clamp(2rem, 6vw, 3.4rem);
+  font-weight: 600;
+  line-height: 1.1;
+  letter-spacing: -.02em;
+  margin-bottom: .75rem;
+}
+.hero-title span { color: var(--red); }
+.hero-sub {
+  font-size: 14px;
+  color: var(--muted);
+  max-width: 560px;
+  line-height: 1.7;
+}
+
+/* ── NAV TABS ── */
+.nav {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  background: rgba(13,13,11,.92);
+  backdrop-filter: blur(12px);
+  border-bottom: 1px solid var(--border);
+  padding: 0 1.5rem;
+  display: flex;
+  gap: 0;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.nav::-webkit-scrollbar { display: none; }
+.nav-btn {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .06em;
+  color: var(--muted);
+  background: none;
+  border: none;
+  border-bottom: 2px solid transparent;
+  padding: 14px 18px 12px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: color .2s, border-color .2s;
+}
+.nav-btn:hover { color: var(--text); }
+.nav-btn.active { color: var(--text); border-bottom-color: var(--red); }
+
+/* ── CONTENT ── */
+.content { max-width: 820px; margin: 0 auto; padding: 2rem 1.5rem; }
+.section { display: none; }
+.section.active { display: block; }
+
+/* ── SECTION HEADER ── */
+.sec-label {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .2em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: .5rem;
+}
+.sec-title {
+  font-size: 1.5rem;
+  font-weight: 600;
+  margin-bottom: 1.5rem;
+  line-height: 1.25;
+}
+
+/* ── CARDS ── */
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.25rem 1.5rem;
+  margin-bottom: 12px;
+}
+.card-title {
+  font-family: var(--mono);
+  font-size: 11px;
+  letter-spacing: .1em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: .75rem;
+}
+.card p { font-size: 14px; line-height: 1.75; color: var(--text); }
+.card p + p { margin-top: .75rem; }
+
+/* ── LOOP DIAGRAM ── */
+.loop-wrap {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 2rem 1.5rem;
+  margin-bottom: 12px;
+}
+.loop-title {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .15em;
+  color: var(--muted);
+  text-transform: uppercase;
+  margin-bottom: 1.5rem;
+}
+.loop-steps { display: flex; flex-direction: column; gap: 0; }
+.loop-step {
+  display: flex;
+  align-items: flex-start;
+  gap: 1rem;
+  cursor: pointer;
+  padding: .75rem;
+  border-radius: 8px;
+  transition: background .15s;
+  position: relative;
+}
+.loop-step:hover { background: var(--surface); }
+.loop-step.highlighted { background: rgba(224,90,58,.08); border: 1px solid rgba(224,90,58,.25); }
+.step-num {
+  font-family: var(--mono);
+  font-size: 11px;
+  color: var(--red);
+  min-width: 28px;
+  padding-top: 2px;
+  font-weight: 600;
+}
+.step-body { flex: 1; }
+.step-label { font-size: 14px; font-weight: 500; margin-bottom: 3px; }
+.step-detail { font-size: 12px; color: var(--muted); line-height: 1.6; display: none; }
+.loop-step.highlighted .step-detail { display: block; color: var(--text); }
+.step-arrow {
+  font-family: var(--mono);
+  font-size: 18px;
+  color: var(--dim);
+  text-align: center;
+  padding: .25rem 0 .25rem 2.5rem;
+  line-height: 1;
+}
+.loop-back {
+  display: flex;
+  align-items: center;
+  gap: .75rem;
+  padding: .75rem;
+  margin-top: .5rem;
+  background: rgba(224,90,58,.05);
+  border: 1px dashed rgba(224,90,58,.3);
+  border-radius: 8px;
+}
+.loop-back-label { font-size: 12px; color: var(--red); font-family: var(--mono); }
+.loop-back-text { font-size: 12px; color: var(--muted); }
+
+/* ── CURRENCY TABLE ── */
+.decay-table { width: 100%; border-collapse: collapse; margin-bottom: 12px; }
+.decay-table th {
+  font-family: var(--mono);
+  font-size: 10px;
+  letter-spacing: .12em;
+  color: var(--muted);
+  text-transform: uppercase;
+  text-align: left;
+  padding: .6rem 1rem;
+  border-bottom: 1px solid var(--border);
+}
+.decay-table td {
+  font-size: 13px;
+  padding: .7rem 1rem;
+  border-bottom: 1px solid var(--border);
+  vertical-align: middle;
+}
+.decay-table tr:last-child td { border-bottom: none; }
+.decay-table tr:hover td { background: var(--surface); }
+.bar-cell { width: 140px; }
+.bar-track { height: 4px; background: var(--surface); border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; border-radius: 2px; }
+.rank-badge {
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  font-weight: 600;
+}
+
+/* ── QUIZ ── */
+.quiz-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.5rem;
+  margin-bottom: 16px;
+}
+.quiz-q {
+  font-size: 15px;
+  font-weight: 500;
+  margin-bottom: 1rem;
+  line-height: 1.5;
+}
+.quiz-q em { color: var(--amber); font-style: normal; }
+.quiz-opts { display: flex; flex-direction: column; gap: 8px; margin-bottom: 1rem; }
+.quiz-opt {
+  display: flex;
+  align-items: flex-start;
+  gap: .75rem;
+  padding: .75rem 1rem;
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  cursor: pointer;
+  font-size: 13px;
+  line-height: 1.5;
+  transition: border-color .15s, background .15s;
+  background: var(--surface);
+}
+.quiz-opt:hover { border-color: var(--border-bright); }
+.quiz-opt.correct { border-color: var(--green); background: rgba(61,184,122,.08); }
+.quiz-opt.wrong { border-color: var(--red); background: rgba(224,90,58,.08); }
+.quiz-opt.disabled { cursor: default; }
+.opt-key {
+  font-family: var(--mono);
+  font-size: 10px;
+  min-width: 22px;
+  height: 22px;
+  border-radius: 4px;
+  background: var(--dim);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--text);
+  flex-shrink: 0;
+  margin-top: 1px;
+}
+.quiz-feedback {
+  font-size: 13px;
+  padding: .75rem 1rem;
+  border-radius: 8px;
+  display: none;
+  line-height: 1.6;
+}
+.quiz-feedback.correct { background: rgba(61,184,122,.1); border: 1px solid rgba(61,184,122,.3); color: var(--green); }
+.quiz-feedback.wrong { background: rgba(224,90,58,.1); border: 1px solid rgba(224,90,58,.3); color: var(--red); }
+.quiz-feedback.show { display: block; }
+.quiz-score {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--muted);
+  text-align: center;
+  padding: 1rem;
+}
+
+/* ── SIGNAL WATCH ── */
+.signal-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media(max-width:540px){ .signal-grid { grid-template-columns: 1fr; } }
+.signal-card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1.1rem 1.25rem;
+}
+.signal-header { display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: .75rem; }
+.signal-name { font-size: 13px; font-weight: 500; }
+.signal-badge {
+  font-family: var(--mono);
+  font-size: 9px;
+  letter-spacing: .1em;
+  padding: 2px 8px;
+  border-radius: 20px;
+  text-transform: uppercase;
+}
+.sig-watch { background: rgba(212,151,26,.15); color: var(--amber); }
+.sig-critical { background: rgba(224,90,58,.15); color: var(--red); }
+.sig-track { background: rgba(74,157,224,.15); color: var(--blue); }
+.signal-threshold {
+  font-family: var(--mono);
+  font-size: 18px;
+  font-weight: 600;
+  margin-bottom: .3rem;
+}
+.signal-desc { font-size: 12px; color: var(--muted); line-height: 1.6; }
+.signal-action { font-size: 11px; color: var(--green); margin-top: .5rem; font-family: var(--mono); }
+
+/* ── GLOSSARY ── */
+.gloss-item {
+  border-bottom: 1px solid var(--border);
+  padding: 1.1rem 0;
+}
+.gloss-item:last-child { border-bottom: none; }
+.gloss-term {
+  font-family: var(--mono);
+  font-size: 13px;
+  color: var(--gold);
+  font-weight: 600;
+  margin-bottom: .4rem;
+}
+.gloss-def { font-size: 13px; color: var(--text); line-height: 1.7; }
+.gloss-ex { font-size: 12px; color: var(--muted); margin-top: .35rem; font-style: italic; }
+
+/* ── QUOTE BLOCK ── */
+.quote-block {
+  border-left: 3px solid var(--red);
+  padding: 1rem 1.25rem;
+  margin: 1.5rem 0;
+  background: rgba(224,90,58,.05);
+  border-radius: 0 8px 8px 0;
+}
+.quote-block p {
+  font-size: 14px;
+  line-height: 1.75;
+  color: var(--text);
+}
+.quote-src { font-family: var(--mono); font-size: 10px; color: var(--muted); margin-top: .5rem; }
+
+/* ── CHIPS ── */
+.chip {
+  display: inline-block;
+  font-family: var(--mono);
+  font-size: 10px;
+  padding: 2px 8px;
+  border-radius: 20px;
+  margin: 2px;
+  background: var(--surface);
+  color: var(--muted);
+  border: 1px solid var(--border);
+}
+
+/* ── SCORE BAR ── */
+.score-bar-wrap { margin: 1.5rem 0; }
+.score-track { height: 6px; background: var(--surface); border-radius: 3px; overflow: hidden; }
+.score-fill { height: 100%; border-radius: 3px; background: var(--green); transition: width .6s cubic-bezier(.4,0,.2,1); }
+.score-label { font-family: var(--mono); font-size: 12px; color: var(--muted); margin-bottom: .5rem; }
+
+/* ── DIVIDER ── */
+.divider { border: none; border-top: 1px solid var(--border); margin: 1.5rem 0; }
+
+/* ── UTIL ── */
+.mono { font-family: var(--mono); }
+.red { color: var(--red); }
+.amber { color: var(--amber); }
+.green { color: var(--green); }
+.gold { color: var(--gold); }
+.blue { color: var(--blue); }
+.muted { color: var(--muted); }
+.bold { font-weight: 600; }
+.small { font-size: 12px; }
+.mt1 { margin-top: .5rem; }
+.mt2 { margin-top: 1rem; }
+.mt3 { margin-top: 1.5rem; }
+</style>
+</head>
+<body>
+
+<div class="hero">
+  <div class="hero-eyebrow">MoyMod · Macro Mental Model · May 2026</div>
+  <h1 class="hero-title">Fiat <span>Hell Loop</span><br>& Global Bond Crisis</h1>
+  <p class="hero-sub">อ่าน · ทบทวน · จำ — Framework วิเคราะห์วิกฤตบอนด์โลกและเหตุผลที่ BTC คือ Exit</p>
+</div>
+
+<nav class="nav">
+  <button class="nav-btn active" onclick="showTab('overview')">01 ภาพรวม</button>
+  <button class="nav-btn" onclick="showTab('loop')">02 Hell Loop</button>
+  <button class="nav-btn" onclick="showTab('decay')">03 ใครเน่าก่อน</button>
+  <button class="nav-btn" onclick="showTab('signals')">04 Signal Watch</button>
+  <button class="nav-btn" onclick="showTab('glossary')">05 คำศัพท์</button>
+  <button class="nav-btn" onclick="showTab('quiz')">06 ทบทวน</button>
+</nav>
+
+<!-- ════════════════════════════════ 01 OVERVIEW ════════════════════════════════ -->
+<div class="content">
+<div class="section active" id="tab-overview">
+  <div class="sec-label">Section 01</div>
+  <h2 class="sec-title">ทำไมบอนด์ทั่วโลกถึงพุ่งพร้อมกัน?</h2>
+
+  <div class="card">
+    <div class="card-title">สถานการณ์ May 2026</div>
+    <p>Bond Yield ทั้ง 9 ประเทศหลัก (US, Germany, Japan, UK, Italy, France, Switzerland, Canada, Australia) กำลังพุ่งพร้อมกัน โดยเฉพาะ <span class="mono red">10y10y Forward</span> ซึ่งสะท้อนว่าตลาดคาดว่า Rate จะสูงนาน ไม่ใช่ชั่วคราว</p>
+    <p class="mt1">Japan เป็น Trigger ที่อันตรายที่สุด: <span class="mono red">JP20Y = 3.64%</span> และ <span class="mono red">JP30Y = 3.94%</span> — สูงที่สุดในรอบหลายทศวรรษ</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">ทำไม Japan ถึงสำคัญที่สุด?</div>
+    <p>ญี่ปุ่นถือ <span class="bold">US Treasury ~$1.1 Trillion</span> — เป็น Foreign Holder ใหญ่ที่สุดในโลก</p>
+    <p class="mt1">เมื่อ JGB Yield ขึ้นถึง ~4% นักลงทุนญี่ปุ่นไม่มีแรงจูงใจที่จะถือ UST ที่มีทั้ง Yield ต่ำกว่าและมี Currency Risk เพิ่มด้วย → เกิด <span class="amber bold">Repatriation</span> = ขาย UST กลับมาซื้อ JGB</p>
+    <p class="mt1">ผล: UST Yield พุ่ง → US Borrowing Cost ขึ้น → Fed ถูกบีบให้ต้องพิมเงินมาซื้อเอง</p>
+  </div>
+
+  <div class="quote-block">
+    <p>ทุกทิศทั่วปฐพี Bond Yield กำลังพุ่งหมด — แปลว่าทุกประเทศกำลังมีปัญหาเดียวกัน คือขายหนี้ใหม่มา Refi หนี้เก่าไม่ได้ และในที่สุด Central Banks จะต้องพิมเงินมาซื้อเอง</p>
+    <div class="quote-src">— MoyMod Analysis, May 2026</div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">10y10y Forward คืออะไร และทำไมสำคัญ?</div>
+    <p><span class="mono gold">10y10y Forward Rate</span> คือ Rate ที่ตลาดคาดว่า 10-Year Bond จะอยู่ที่เท่าไหร่ในอีก 10 ปีข้างหน้า</p>
+    <p class="mt1">ถ้า Forward สูงกว่า Spot (เส้นแดงสูงกว่าเส้นฟ้าในกราฟ) = ตลาดเชื่อว่า Rate จะสูงกว่านี้ในอนาคต = <span class="red">Structural Inflation Concern</span> ไม่ใช่แค่ Cyclical</p>
+    <p class="mt1">May 2026: ทุกประเทศในกราฟมีเส้นแดงพุ่งสูงกว่าเส้นฟ้า = Global Market กำลัง Price-in ว่า Fiscal Risk จะแย่ลงต่อเนื่อง</p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Swap Lines = Hidden QE</div>
+    <p>Fed มี <span class="mono blue">Standing Swap Lines</span> กับ BOJ, ECB, BOE, BOC, SNB, RBA — ไม่มีวงเงินสูงสุด</p>
+    <p class="mt1">ถ้า Central Banks เหล่านี้ขาด USD → เบิก Swap → Fed พิม USD ให้ทันที โดยไม่ถูกเรียกว่า "QE" อย่างเป็นทางการ แต่ผลลัพธ์เหมือนกันทุกประการ</p>
+    <p class="mt1 small muted">ตัวเลขที่ต้องจำ: ถ้า Swap Lines Activate พร้อมกันทั้งระบบ → Liquidity ที่ปล่อยออกมาอาจสูงถึง <span class="red mono">$1–2 Trillion+</span></p>
+  </div>
+
+  <div class="card">
+    <div class="card-title">DXY = 100 ไม่ใช่สัญญาณดี</div>
+    <p>DXY แข็งตอนนี้ <span class="bold">ไม่ใช่</span>เพราะโลก De-dollarize ล้มเหลว แต่เพราะ <span class="red bold">Dollar Shortage</span> — ทุกประเทศต้องการ USD มาจ่ายหนี้ + ซื้อสินค้าโภคภัณฑ์ แต่หามาไม่ได้เพียงพอ</p>
+    <p class="mt1">USD แข็งใน Cycle นี้ = <span class="amber">สัญญาณของ Stress</span> ไม่ใช่ Confidence</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 02 HELL LOOP ════════════════════════════════ -->
+<div class="section" id="tab-loop">
+  <div class="sec-label">Section 02</div>
+  <h2 class="sec-title">Fiat Hell Loop — วนซ้ำไม่รู้จบ</h2>
+
+  <div class="card">
+    <p class="small muted">กด แต่ละขั้นตอน เพื่ออ่านคำอธิบายเพิ่มเติม</p>
+  </div>
+
+  <div class="loop-wrap">
+    <div class="loop-title">The Hell Loop — ลำดับวงจรนรก</div>
+    <div class="loop-steps" id="loopSteps">
+
+      <div class="loop-step" onclick="toggleStep(this)">
+        <div class="step-num">01</div>
+        <div class="step-body">
+          <div class="step-label">Bond Yield ทุกประเทศพุ่ง</div>
+          <div class="step-detail">ต้นทุนการกู้ยืมของรัฐบาลขึ้น ทำให้การ Refinance หนี้เก่าแพงขึ้น ประเทศที่มี Debt/GDP สูงเริ่มประสบปัญหา Fiscal Stress อย่างรุนแรง</div>
+        </div>
+      </div>
+      <div class="step-arrow">↓</div>
+
+      <div class="loop-step" onclick="toggleStep(this)">
+        <div class="step-num">02</div>
+        <div class="step-body">
+          <div class="step-label">ขายหนี้ใหม่ไม่ได้ราคา</div>
+          <div class="step-detail">นักลงทุนไม่ยอมซื้อ Bond ในราคาที่รัฐบาลต้องการ เพราะกลัวความเสี่ยงด้าน Inflation และ Credit ทำให้รัฐบาลต้องออก Bond Yield สูงขึ้นเรื่อยๆ สร้างวงจรต้นทุนสูงขึ้น</div>
+        </div>
+      </div>
+      <div class="step-arrow">↓</div>
+
+      <div class="loop-step" onclick="toggleStep(this)">
+        <div class="step-num">03</div>
+        <div class="step-body">
+          <div class="step-label">Central Banks พิมเงินมาซื้อ Bond ตัวเอง (QE)</div>
+          <div class="step-detail">เมื่อ Market ไม่ซื้อ Central Bank ต้องเป็นผู้ซื้อแห่งสุดท้าย (Buyer of Last Resort) โดยการพิมเงิน นี่คือ Quantitative Easing ซึ่งขยาย Money Supply ในระบบ</div>
+        </div>
+      </div>
+      <div class="step-arrow">↓</div>
+
+      <div class="loop-step" onclick="toggleStep(this)">
+        <div class="step-num">04</div>
+        <div class="step-body">
+          <div class="step-label">ค่าเงินท้องถิ่นอ่อนลงเทียบ USD</div>
+          <div class="step-detail">เงินที่พิมออกมามากขึ้น = Purchasing Power ลดลง ค่าเงิน EUR, JPY, GBP, THB อ่อนลงเทียบ USD เพราะ USD ยังเป็น Reserve Currency และใช้จ่ายสินค้าโภคภัณฑ์ทั่วโลก</div>
+        </div>
+      </div>
+      <div class="step-arrow">↓</div>
+
+      <div class="loop-step" onclick="toggleStep(this)">
+        <div class="step-num">05</div>
+        <div class="step-body">
+          <div class="step-label">ต้องขายเงินท้องถิ่นมาซื้อ USD มากขึ้น</div>
+          <div class="step-detail">น้ำมัน ยา ปุ๋ย ถ่านหิน ยังซื้อขายเป็น USD ทั้งหมด ประเทศที่เงินอ่อนต้องใช้เงินมากขึ้นในการซื้อสิ่งเดิม ทำให้ Reserve USD ลดลงเร็ว</div>
+        </div>
+      </div>
+      <div class="step-arrow">↓</div>
+
+      <div class="loop-step" onclick="toggleStep(this)">
+        <div class="step-num">06</div>
+        <div class="step-body">
+          <div class="step-label">USD แข็ง → ไม่มีใครอยากซื้อ Bond ประเทศอ่อน</div>
+          <div class="step-detail">นักลงทุนต่างชาติยิ่งไม่อยากถือ Bond ที่ให้ผลตอบแทนเป็นสกุลเงินที่กำลังอ่อนค่า ยิ่งขายออก ยิ่งทำให้ Yield สูงขึ้น</div>
+        </div>
+      </div>
+
+      <div class="loop-back" style="margin-top:1rem;">
+        <div class="loop-back-label">∞ วนกลับ</div>
+        <div class="loop-back-text">→ กลับไป ขั้น 01 แล้วรุนแรงขึ้นทุกรอบ — ไม่มีจุดหยุด ตราบเท่าที่ยังไม่มีการ Restructure หนี้หรือ Paradigm Shift</div>
+      </div>
+    </div>
+  </div>
+
+  <div class="card">
+    <div class="card-title">Swap Lines = ทางออกฉุกเฉิน แต่ทำให้ Fed ต้องพิมอยู่ดี</div>
+    <p>ถ้า Central Banks ขาด USD จริงๆ → ใช้ <span class="mono blue">Fed Swap Lines</span> เบิก USD จาก Fed ได้ทันที</p>
+    <p class="mt1">แต่ Fed ต้องพิม USD มาให้ → Money Supply ขยาย → ในที่สุด USD เองก็ถูก Dilute ในระยะยาว แม้จะแข็งในระยะสั้นจาก Demand</p>
+    <p class="mt1">นี่คือเหตุผลที่ <span class="gold bold">BTC มีคุณค่า</span> — Fixed Supply 21 ล้านเหรียญ ไม่มีใครสั่ง "พิม" ได้</p>
+  </div>
+
+  <div class="quote-block">
+    <p>ไอ้ดำไม่จำเป็นต้องวิ่งเร็วกว่าเสือ แค่ต้องวิ่งเร็วกว่าไอ้ด้วงที่เข้าป่าไปเก็บเห็ดด้วยกัน — ไอ้ดำคือ USD ที่จะเน่าสุดท้าย BTC คือสิ่งที่ไม่เน่าเลย</p>
+    <div class="quote-src">— MoyMod, May 2026</div>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 03 DECAY ORDER ════════════════════════════════ -->
+<div class="section" id="tab-decay">
+  <div class="sec-label">Section 03</div>
+  <h2 class="sec-title">ลำดับการเน่า — ใครก่อน ใครหลัง</h2>
+
+  <div class="card">
+    <p>"เน่า" เป็น <span class="amber bold">Relative Term</span> — ทุกสกุลเงินกำลังอ่อนค่าลง แต่คำถามคือ <span class="bold">ใครอ่อนกว่าใคร</span> ในระยะเวลาเท่ากัน ผู้ที่อ่อนน้อยที่สุดคือผู้ชนะ ไม่ใช่ผู้แข็งค่าในความหมายสัมบูรณ์</p>
+  </div>
+
+  <table class="decay-table">
+    <thead>
+      <tr>
+        <th>ลำดับ</th>
+        <th>สกุลเงิน / Asset</th>
+        <th>เน่าเพราะ</th>
+        <th>ความเร็ว</th>
+        <th style="width:120px">Decay Rate</th>
+      </tr>
+    </thead>
+    <tbody>
+      <tr>
+        <td><span class="rank-badge" style="background:rgba(224,90,58,.2);color:var(--red)">เน่าแรก</span></td>
+        <td class="bold">EM Currencies<br><span class="small muted mono">THB, TRY, ARS, INR</span></td>
+        <td class="small muted">ไม่มี Swap Lines · Debt เป็น USD · Reserve น้อย</td>
+        <td><span class="red">เร็วมาก</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:90%;background:var(--red);"></div></div></td>
+      </tr>
+      <tr>
+        <td><span class="rank-badge" style="background:rgba(212,151,26,.2);color:var(--amber)">เน่าเร็ว</span></td>
+        <td class="bold">JPY, EUR, GBP<br><span class="small muted mono">Japan · EU · UK</span></td>
+        <td class="small muted">Debt/GDP สูงมาก · QE จำเป็น · Aging Population</td>
+        <td><span class="amber">เร็ว</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:72%;background:var(--amber);"></div></div></td>
+      </tr>
+      <tr>
+        <td><span class="rank-badge" style="background:rgba(74,157,224,.2);color:var(--blue)">ปานกลาง</span></td>
+        <td class="bold">AUD, CAD<br><span class="small muted mono">Australia · Canada</span></td>
+        <td class="small muted">Commodity-backed แต่ก็มี Debt สูง · ขึ้นกับ China</td>
+        <td><span class="blue">ปานกลาง</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:50%;background:var(--blue);"></div></div></td>
+      </tr>
+      <tr>
+        <td><span class="rank-badge" style="background:rgba(139,111,232,.2);color:var(--purple)">ช้า</span></td>
+        <td class="bold">USD<br><span class="small muted mono">US Dollar</span></td>
+        <td class="small muted">Reserve Currency · Swap Line Hub · ยังซื้อขายน้ำมันเป็น USD · เน่าสุดท้าย</td>
+        <td><span style="color:var(--purple)">ช้า</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:30%;background:var(--purple);"></div></div></td>
+      </tr>
+      <tr>
+        <td><span class="rank-badge" style="background:rgba(200,168,75,.2);color:var(--gold)">ไม่ค่อยเน่า</span></td>
+        <td class="bold">Gold 🥇<br><span class="small muted mono">XAU</span></td>
+        <td class="small muted">ไม่มีใครพิมได้ · Scarce · แต่ต้องขาย USD มาซื้อ ยังถูกกด</td>
+        <td><span class="gold">ช้ามาก</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:12%;background:var(--gold);"></div></div></td>
+      </tr>
+      <tr>
+        <td><span class="rank-badge" style="background:rgba(61,184,122,.2);color:var(--green)">ไม่เน่า</span></td>
+        <td class="bold">Bitcoin ₿<br><span class="small muted mono">BTC</span></td>
+        <td class="small muted">Supply Fixed 21M · Non-sovereign · ไม่มีใครสั่งพิมได้ · Permissionless</td>
+        <td><span class="green">ไม่เน่า</span></td>
+        <td class="bar-cell"><div class="bar-track"><div class="bar-fill" style="width:2%;background:var(--green);"></div></div></td>
+      </tr>
+    </tbody>
+  </table>
+
+  <div class="card mt2">
+    <div class="card-title">ทำไม BTC ดีกว่า Gold ในสถานการณ์นี้?</div>
+    <p>Gold ดีมาก แต่มีข้อจำกัด: ถ้าประเทศขาด USD ก็ต้อง <span class="amber">ขาย Gold มาซื้อ USD</span> ก่อน ทำให้ Gold ยังถูกกดได้ในช่วงวิกฤต Dollar Shortage</p>
+    <p class="mt1">BTC ไม่มีปัญหานี้ — ซื้อขายตรงได้ทุกที่ในโลก 24/7 ไม่ต้องผ่านระบบ Clearing ของรัฐ ไม่มี Counterparty Risk และ Supply ไม่เพิ่ม ไม่ว่าจะพิมเงินเท่าไหร่</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 04 SIGNALS ════════════════════════════════ -->
+<div class="section" id="tab-signals">
+  <div class="sec-label">Section 04</div>
+  <h2 class="sec-title">Signal Watch — จับตาอะไร?</h2>
+
+  <p class="muted small" style="margin-bottom:1rem;">Signals ที่ต้องติดตามเพื่อยืนยันหรือหักล้าง Hell Loop Thesis</p>
+
+  <div class="signal-grid">
+
+    <div class="signal-card">
+      <div class="signal-header">
+        <div class="signal-name">JP30Y Yield</div>
+        <span class="signal-badge sig-critical">🔴 Critical</span>
+      </div>
+      <div class="signal-threshold red">ทะลุ 4.0%</div>
+      <div class="signal-desc">Repatriation เริ่มจริง — นักลงทุนญี่ปุ่นขาย UST $1.1T กลับมาซื้อ JGB ทำให้ UST Yield พุ่งระลอกใหม่</div>
+      <div class="signal-action">→ Accumulate BTC ทันที</div>
+    </div>
+
+    <div class="signal-card">
+      <div class="signal-header">
+        <div class="signal-name">Fed Swap Lines (SWPT)</div>
+        <span class="signal-badge sig-critical">🔴 Critical</span>
+      </div>
+      <div class="signal-threshold red">Spike ผิดปกติ</div>
+      <div class="signal-desc">ดูที่ FRED: SWPT รายสัปดาห์ — ถ้า Balance เพิ่มขึ้นกะทันหัน = Central Bank ต่างชาติขาด USD แล้ว = Hidden QE เริ่มแล้ว</div>
+      <div class="signal-action">→ BTC Bull Case ยืนยัน</div>
+    </div>
+
+    <div class="signal-card">
+      <div class="signal-header">
+        <div class="signal-name">DXY Index</div>
+        <span class="signal-badge sig-watch">⚠ Watch</span>
+      </div>
+      <div class="signal-threshold amber">ทะลุ 105+</div>
+      <div class="signal-desc">Dollar Shortage วิกฤตหนัก — Fed จะถูกบีบให้ต้อง Act โดยการเปิด Swap Lines หรือลด Rate เร่งด่วน</div>
+      <div class="signal-action">→ Short-term BTC กดได้ แต่ Long-term Bullish</div>
+    </div>
+
+    <div class="signal-card">
+      <div class="signal-header">
+        <div class="signal-name">US10Y Yield</div>
+        <span class="signal-badge sig-watch">⚠ Watch</span>
+      </div>
+      <div class="signal-threshold amber">ทะลุ 5.5%+</div>
+      <div class="signal-desc">ตลาด Bond ส่งสัญญาณ Fiscal Stress ขั้นรุนแรง — รัฐบาล US จ่ายดอกเบี้ยปีละ $1T+ ซึ่งจะบีบงบประมาณจนต้องพิมเงิน</div>
+      <div class="signal-action">→ QE Inevitability ยิ่งชัด</div>
+    </div>
+
+    <div class="signal-card">
+      <div class="signal-header">
+        <div class="signal-name">BTC vs Gold Ratio</div>
+        <span class="signal-badge sig-track">📊 Track</span>
+      </div>
+      <div class="signal-threshold blue">BTC Outperform Gold</div>
+      <div class="signal-desc">ถ้า BTC เริ่มขึ้นเร็วกว่า Gold = Institutional Narrative Shift — เงินเริ่มมอง BTC เป็น Primary Hedge แทน Gold</div>
+      <div class="signal-action">→ Accumulate BTC เพิ่ม</div>
+    </div>
+
+    <div class="signal-card">
+      <div class="signal-header">
+        <div class="signal-name">TGA Balance (Fed)</div>
+        <span class="signal-badge sig-track">📊 Track</span>
+      </div>
+      <div class="signal-threshold blue">ลดลงหลัง Tax Season</div>
+      <div class="signal-desc">หลัง April 15 Tax Season → TGA ลด → เงิน Flood กลับเข้าระบบ Banking → Liquidity ดีขึ้น → Risk Assets ขึ้น</div>
+      <div class="signal-action">→ Timing สำหรับ Accumulate</div>
+    </div>
+
+  </div>
+
+  <div class="card mt2">
+    <div class="card-title">วิธีติดตาม Swap Lines ทุกสัปดาห์</div>
+    <p>1. เข้า <span class="mono gold">fred.stlouisfed.org</span></p>
+    <p class="mt1">2. ค้นหา <span class="mono gold">SWPT</span> (Central Bank Liquidity Swaps)</p>
+    <p class="mt1">3. ดู H.4.1 Fed Release ทุกวันพฤหัส — ถ้า Swap Balance เพิ่มขึ้นผิดปกติ = Central Bank ต่างชาติกำลัง Stress</p>
+    <p class="mt1 small muted">ปกติ SWPT จะอยู่ใกล้ $0 ในช่วง Normal — ในวิกฤต 2020 พุ่งขึ้นไปถึง $450B ใน 2 เดือน</p>
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 05 GLOSSARY ════════════════════════════════ -->
+<div class="section" id="tab-glossary">
+  <div class="sec-label">Section 05</div>
+  <h2 class="sec-title">คำศัพท์สำคัญ</h2>
+
+  <div class="card">
+
+    <div class="gloss-item">
+      <div class="gloss-term">10y10y Forward Rate</div>
+      <div class="gloss-def">Rate ที่ตลาดคาดว่า 10-Year Bond จะอยู่ที่เท่าไหร่ ในอีก 10 ปีข้างหน้า — ถ้าสูงกว่า Spot = ตลาดเชื่อว่า Inflation/Risk จะยังคงสูง</div>
+      <div class="gloss-ex">ตัวอย่าง: 10y10y US = 5.5% แปลว่าตลาดเชื่อว่าใน ปี 2036 Bond 10 ปีจะยัง Yield ที่ 5.5%</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">Repatriation</div>
+      <div class="gloss-def">การที่นักลงทุนต่างชาติขายสินทรัพย์ต่างประเทศ แล้วนำเงินกลับประเทศตัวเอง</div>
+      <div class="gloss-ex">ตัวอย่าง: ญี่ปุ่นขาย US Treasury → นำ USD กลับมาซื้อ JGB เพราะ JGB ให้ผลตอบแทนดีกว่าและไม่มี FX Risk</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">QE (Quantitative Easing)</div>
+      <div class="gloss-def">Central Bank พิมเงินใหม่มาซื้อ Bond หรือสินทรัพย์อื่น เพื่อเพิ่ม Liquidity ในระบบ ผลคือ Money Supply เพิ่ม ค่าเงินอ่อนลง</div>
+      <div class="gloss-ex">ตัวอย่าง: Fed ทำ QE ในปี 2020 พิม $3T ใน 3 เดือน → BTC ขึ้น 10x ใน 18 เดือน</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">Swap Lines (Fed)</div>
+      <div class="gloss-def">ข้อตกลงระหว่าง Fed กับ Central Banks ชั้นนำ ให้สามารถ "เบิก" USD ฉุกเฉินได้โดยตรง — Fed พิม USD ให้ แลกกับสกุลเงินของประเทศนั้น</div>
+      <div class="gloss-ex">ตัวอย่าง: BOJ ขอ Swap $200B → Fed พิม $200B → ให้ BOJ → BOJ ส่ง JPY เป็นหลักประกัน → ทำให้ Dollar Shortage ในตลาดคลาย</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">Dollar Shortage</div>
+      <div class="gloss-def">ภาวะที่ USD หายากในตลาดโลก แม้ Fed จะพิมมาก — เพราะ Demand ของ USD (จ่ายหนี้ + ซื้อสินค้า) เพิ่มเร็วกว่า Supply</div>
+      <div class="gloss-ex">ตัวอย่าง: DXY ขึ้นสูงในช่วง Crisis = ไม่ใช่เพราะโลก "เชื่อมั่น" USD แต่เพราะทุกคนต้องการ USD แต่หามาไม่ได้</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">TGA (Treasury General Account)</div>
+      <div class="gloss-def">บัญชีเงินฝากของรัฐบาล US ที่ Fed — เมื่อ TGA สูง = รัฐบาลดูด Liquidity ออกจากระบบ Banking เมื่อ TGA ลด = Liquidity กลับเข้าระบบ</div>
+      <div class="gloss-ex">ตัวอย่าง: หลัง April Tax Season TGA สูงถึง $1T → แล้วรัฐบาลจ่ายเงิน → TGA ลด → เงินไหลกลับธนาคาร → Risk Assets ขึ้น</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">Buyer of Last Resort</div>
+      <div class="gloss-def">ผู้ซื้อที่จะซื้อเสมอไม่ว่าราคาจะเป็นเท่าไหร่ — Central Bank เป็น Buyer of Last Resort ในตลาด Bond ของประเทศตัวเอง</div>
+      <div class="gloss-ex">ตัวอย่าง: BOJ ถือ JGB ~53% ของทั้งหมด — เพราะต้องเป็น Buyer of Last Resort มาตลอด 30 ปี</div>
+    </div>
+
+    <div class="gloss-item">
+      <div class="gloss-term">Fixed Supply / Hardcap</div>
+      <div class="gloss-def">BTC มี Supply สูงสุด 21 ล้านเหรียญ ถูกเขียนใน Code ไม่มีใครเปลี่ยนได้ — ทำให้ BTC ไม่สามารถถูก "พิม" เพิ่มได้เหมือนเงิน Fiat</div>
+      <div class="gloss-ex">ตัวอย่าง: ในขณะที่ Fed พิม USD ได้ไม่จำกัด BTC จะยังคงมีแค่ 21M เหรียญตลอดไป — Scarcity ที่ถูก Enforce โดย Math</div>
+    </div>
+
+  </div>
+</div>
+
+<!-- ════════════════════════════════ 06 QUIZ ════════════════════════════════ -->
+<div class="section" id="tab-quiz">
+  <div class="sec-label">Section 06</div>
+  <h2 class="sec-title">ทบทวนความเข้าใจ</h2>
+
+  <div class="score-bar-wrap">
+    <div class="score-label">คะแนน: <span id="scoreText">0 / 6</span></div>
+    <div class="score-track"><div class="score-fill" id="scoreBar" style="width:0%"></div></div>
+  </div>
+
+  <!-- Q1 -->
+  <div class="quiz-card" id="q1">
+    <div class="quiz-q">ข้อ 1: ทำไม DXY แข็งตอนนี้ถึง <em>ไม่ใช่</em>สัญญาณดีสำหรับเศรษฐกิจโลก?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,'q1','a')"><span class="opt-key">A</span>เพราะ US Economy แข็งแกร่งมาก นักลงทุนเลือก USD</div>
+      <div class="quiz-opt" onclick="answer(this,'q1','b')"><span class="opt-key">B</span>เพราะเป็น Dollar Shortage — ทุกประเทศต้องการ USD มาจ่ายหนี้และซื้อสินค้า แต่หายาก = สัญญาณ Stress</div>
+      <div class="quiz-opt" onclick="answer(this,'q1','c')"><span class="opt-key">C</span>เพราะ Gold กำลังอ่อนค่า ทำให้คนหัน USD แทน</div>
+      <div class="quiz-opt" onclick="answer(this,'q1','d')"><span class="opt-key">D</span>เพราะ Fed กำลังลด Rate ทำให้ Dollar น่าดึงดูด</div>
+    </div>
+    <div class="quiz-feedback correct" id="q1-ok">✅ ถูกต้อง — DXY แข็งจาก Demand Stress ไม่ใช่ Confidence ทุกประเทศต้องการ USD มาจ่ายหนี้และซื้อสินค้าโภคภัณฑ์ที่ยังซื้อขายเป็น USD</div>
+    <div class="quiz-feedback wrong" id="q1-no">❌ ไม่ใช่ — DXY แข็งเพราะ Dollar Shortage ไม่ใช่ US Economy แข็งแกร่ง ทุกประเทศต้องการ USD แต่หามาไม่ได้ = สัญญาณ Stress</div>
+  </div>
+
+  <!-- Q2 -->
+  <div class="quiz-card" id="q2">
+    <div class="quiz-q">ข้อ 2: Swap Lines คืออะไร และทำไมถึงเรียกว่า <em>"Hidden QE"</em>?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,'q2','a')"><span class="opt-key">A</span>เป็นการที่ Fed ซื้อหุ้นในตลาดหลักทรัพย์ต่างประเทศ</div>
+      <div class="quiz-opt" onclick="answer(this,'q2','b')"><span class="opt-key">B</span>เป็นข้อตกลงที่ Central Banks ต่างชาติ เบิก USD จาก Fed ได้ โดย Fed พิม USD ให้ — ผล = USD ในระบบโลกเพิ่มขึ้น แม้ไม่ถูกเรียกว่า QE</div>
+      <div class="quiz-opt" onclick="answer(this,'q2','c')"><span class="opt-key">C</span>เป็นการที่ Fed ยืมเงินจาก IMF มาเสริม Reserve</div>
+      <div class="quiz-opt" onclick="answer(this,'q2','d')"><span class="opt-key">D</span>เป็นการแลกเปลี่ยนทองคำระหว่างประเทศ</div>
+    </div>
+    <div class="quiz-feedback correct" id="q2-ok">✅ ถูกต้อง — Fed พิม USD มาให้ Central Banks ต่างชาติเบิก ทำให้ Money Supply ขยายโดยไม่ถูกนับใน QE อย่างเป็นทางการ</div>
+    <div class="quiz-feedback wrong" id="q2-no">❌ ไม่ใช่ — Swap Lines คือข้อตกลงที่ Central Banks ต่างชาติขอ "เบิก" USD จาก Fed โดยตรง Fed พิม USD ให้ = Hidden QE</div>
+  </div>
+
+  <!-- Q3 -->
+  <div class="quiz-card" id="q3">
+    <div class="quiz-q">ข้อ 3: ทำไม Japan 30Y ที่ <em>3.94%</em> ถึงอันตรายต่อ US Treasury Market?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,'q3','a')"><span class="opt-key">A</span>เพราะ Japan กำลังจะ Default บน JGB</div>
+      <div class="quiz-opt" onclick="answer(this,'q3','b')"><span class="opt-key">B</span>เพราะญี่ปุ่นถือ UST ~$1.1T และเมื่อ JGB Yield ใกล้เคียง UST ไม่มีแรงจูงใจถือ UST อีก → ขายออก → UST Yield พุ่ง</div>
+      <div class="quiz-opt" onclick="answer(this,'q3','c')"><span class="opt-key">C</span>เพราะ Japan กำลัง De-dollarize และไม่ยอมซื้อ UST อีก</div>
+      <div class="quiz-opt" onclick="answer(this,'q3','d')"><span class="opt-key">D</span>เพราะ Bank of Japan กำลังขึ้นดอกเบี้ยสูงเกินไป</div>
+    </div>
+    <div class="quiz-feedback correct" id="q3-ok">✅ ถูกต้อง — ญี่ปุ่นถือ UST ใหญ่ที่สุดในโลก เมื่อ JGB ให้ผลตอบแทนใกล้เคียง ก็ไม่มีเหตุผลจะถือ UST ที่มี Currency Risk เพิ่ม → Repatriation → UST Yield พุ่ง</div>
+    <div class="quiz-feedback wrong" id="q3-no">❌ ไม่ใช่ — ปัญหาคือ Repatriation: ญี่ปุ่นถือ UST $1.1T เมื่อ JGB Yield สูงขึ้น นักลงทุนญี่ปุ่นขาย UST กลับมาซื้อ JGB แทน ทำให้ UST Sell-off</div>
+  </div>
+
+  <!-- Q4 -->
+  <div class="quiz-card" id="q4">
+    <div class="quiz-q">ข้อ 4: ใน Hell Loop — เหตุใด EM Currencies ถึงเน่า <em>เร็วที่สุด</em>?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,'q4','a')"><span class="opt-key">A</span>เพราะมีทองคำสำรองน้อย</div>
+      <div class="quiz-opt" onclick="answer(this,'q4','b')"><span class="opt-key">B</span>เพราะไม่มี Fed Swap Lines + หนี้เป็น USD + Reserve น้อย = ถูกบีบจากทุกทาง</div>
+      <div class="quiz-opt" onclick="answer(this,'q4','c')"><span class="opt-key">C</span>เพราะเศรษฐกิจในประเทศอ่อนแอ</div>
+      <div class="quiz-opt" onclick="answer(this,'q4','d')"><span class="opt-key">D</span>เพราะรัฐบาลในประเทศทุจริต</div>
+    </div>
+    <div class="quiz-feedback correct" id="q4-ok">✅ ถูกต้อง — EM ไม่มี Safety Net ของ Swap Lines + หนี้เป็น USD ต้องหา Dollar มาจ่าย + Reserve น้อยจนทนแรงกดดันได้ไม่นาน</div>
+    <div class="quiz-feedback wrong" id="q4-no">❌ ไม่ใช่ — เหตุผลหลักคือโครงสร้าง: ไม่มี Fed Swap Lines, หนี้เป็น USD, Reserve น้อย = ถูกกดจากทุกทิศ</div>
+  </div>
+
+  <!-- Q5 -->
+  <div class="quiz-card" id="q5">
+    <div class="quiz-q">ข้อ 5: <em>10y10y Forward</em> ที่พุ่งสูงกว่า 10Y Spot บอกว่าตลาดคิดอะไร?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,'q5','a')"><span class="opt-key">A</span>ตลาดเชื่อว่า Rate จะลดลงในอนาคต</div>
+      <div class="quiz-opt" onclick="answer(this,'q5','b')"><span class="opt-key">B</span>ตลาดเชื่อว่า Rate จะสูงขึ้นในอนาคต = Structural Inflation / Fiscal Risk จะยังคงสูงต่อเนื่อง ไม่ใช่ชั่วคราว</div>
+      <div class="quiz-opt" onclick="answer(this,'q5','c')"><span class="opt-key">C</span>ตลาดกำลังซื้อ Bond เพราะเชื่อว่าราคาจะขึ้น</div>
+      <div class="quiz-opt" onclick="answer(this,'q5','d')"><span class="opt-key">D</span>ตลาดคาดว่า Inflation จะหยุดในอีก 5 ปี</div>
+    </div>
+    <div class="quiz-feedback correct" id="q5-ok">✅ ถูกต้อง — Forward สูงกว่า Spot = ตลาดเชื่อว่า Rate จะสูงขึ้นในอนาคต = Fiscal Risk และ Inflation จะยังคงอยู่นาน ไม่ใช่ชั่วคราว</div>
+    <div class="quiz-feedback wrong" id="q5-no">❌ ไม่ใช่ — ถ้า Forward สูงกว่า Spot = ตลาดคาดว่า Rate จะสูงขึ้นในอนาคต = Structural Problem ไม่ใช่ Cyclical</div>
+  </div>
+
+  <!-- Q6 -->
+  <div class="quiz-card" id="q6">
+    <div class="quiz-q">ข้อ 6: ในสถานการณ์ Global QE พร้อมกัน — ทำไม BTC จึงน่าถือมากกว่า Gold?</div>
+    <div class="quiz-opts">
+      <div class="quiz-opt" onclick="answer(this,'q6','a')"><span class="opt-key">A</span>เพราะ BTC มีรัฐบาลค้ำประกัน</div>
+      <div class="quiz-opt" onclick="answer(this,'q6','b')"><span class="opt-key">B</span>เพราะ BTC ราคาขึ้นเร็วกว่าเสมอ</div>
+      <div class="quiz-opt" onclick="answer(this,'q6','c')"><span class="opt-key">C</span>เพราะ BTC มี Fixed Supply 21M ไม่มีใครพิมได้ + ไม่ต้องขายผ่าน USD ก่อน + ซื้อขาย 24/7 ทั่วโลก ไม่มี Counterparty Risk</div>
+      <div class="quiz-opt" onclick="answer(this,'q6','d')"><span class="opt-key">D</span>เพราะ BTC มีต้นทุนการเก็บรักษาต่ำกว่าทอง</div>
+    </div>
+    <div class="quiz-feedback correct" id="q6-ok">✅ ถูกต้อง — Gold ดีแต่ถูกบีบในช่วง Dollar Shortage เพราะต้องขาย Gold → ได้ USD ก่อน BTC ไม่มีปัญหานี้ + Supply Fixed + Permissionless</div>
+    <div class="quiz-feedback wrong" id="q6-no">❌ ไม่ใช่ — เหตุผลหลักคือ BTC ไม่ถูกบีบใน Dollar Shortage เหมือน Gold + Fixed Supply ที่ไม่มีใคร Override ได้ + 24/7 ทั่วโลก</div>
+  </div>
+
+  <div class="quiz-score" id="finalScore" style="display:none;">
+    <div style="font-size:2rem;margin-bottom:.5rem;" id="scoreEmoji">—</div>
+    <div id="scoreSummary">—</div>
+    <button onclick="resetQuiz()" style="margin-top:1rem;font-size:12px;padding:6px 20px;border-radius:20px;cursor:pointer;border:1px solid var(--border-bright);background:var(--surface);color:var(--text);font-family:var(--mono);">↺ ทำใหม่</button>
+  </div>
+
+</div>
+
+</div><!-- /content -->
+
+<script>
+/* ── Tab switching ── */
+function showTab(id){
+  document.querySelectorAll('.section').forEach(s=>s.classList.remove('active'));
+  document.querySelectorAll('.nav-btn').forEach(b=>b.classList.remove('active'));
+  document.getElementById('tab-'+id).classList.add('active');
+  event.currentTarget.classList.add('active');
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+/* ── Loop steps ── */
+function toggleStep(el){
+  const was = el.classList.contains('highlighted');
+  document.querySelectorAll('.loop-step').forEach(s=>s.classList.remove('highlighted'));
+  if(!was) el.classList.add('highlighted');
+}
+
+/* ── Quiz ── */
+const answers = {q1:'b',q2:'b',q3:'b',q4:'b',q5:'b',q6:'c'};
+const answered = {};
+let score = 0;
+
+function answer(optEl, qid, chosen){
+  if(answered[qid]) return;
+  answered[qid] = true;
+  const correct = answers[qid];
+  const opts = optEl.closest('.quiz-opts').querySelectorAll('.quiz-opt');
+  opts.forEach(o=>o.classList.add('disabled'));
+
+  if(chosen === correct){
+    optEl.classList.add('correct');
+    document.getElementById(qid+'-ok').classList.add('show');
+    score++;
+  } else {
+    optEl.classList.add('wrong');
+    // highlight correct
+    opts.forEach(o=>{
+      if(o.querySelector('.opt-key').nextSibling) {
+        // find correct opt
+      }
+    });
+    document.getElementById(qid+'-no').classList.add('show');
+    // find and mark correct answer
+    const allOpts = optEl.closest('.quiz-opts').querySelectorAll('.quiz-opt');
+    const keys = ['a','b','c','d'];
+    allOpts.forEach((o,i)=>{ if(keys[i]===correct) o.classList.add('correct'); });
+  }
+
+  updateScore();
+  if(Object.keys(answered).length === 6) showFinal();
+}
+
+function updateScore(){
+  const total = Object.keys(answered).length;
+  document.getElementById('scoreText').textContent = score + ' / 6';
+  document.getElementById('scoreBar').style.width = (score/6*100)+'%';
+}
+
+function showFinal(){
+  const el = document.getElementById('finalScore');
+  el.style.display = 'block';
+  const emoji = score===6?'🏆':score>=4?'💪':score>=2?'📖':'🔄';
+  const msg = score===6?'เยี่ยม! เข้าใจ Hell Loop Framework ครบถ้วน':
+              score>=4?'ดีมาก! ทบทวนส่วนที่ผิดอีกครั้ง':
+              score>=2?'พอใช้ได้ ลองอ่าน Section 01-02 ใหม่':
+              'แนะนำอ่าน Overview และ Hell Loop ใหม่ก่อน';
+  document.getElementById('scoreEmoji').textContent = emoji;
+  document.getElementById('scoreSummary').textContent = score + '/6 — ' + msg;
+}
+
+function resetQuiz(){
+  Object.keys(answered).forEach(k=>delete answered[k]);
+  score = 0;
+  updateScore();
+  document.querySelectorAll('.quiz-opt').forEach(o=>{
+    o.classList.remove('correct','wrong','disabled');
+  });
+  document.querySelectorAll('.quiz-feedback').forEach(f=>f.classList.remove('show'));
+  document.getElementById('finalScore').style.display='none';
+}
+</script>
+</body>
+</html>
